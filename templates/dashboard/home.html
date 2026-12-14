@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}{% load bbf humanize %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="hello">
+  <div style="position:relative;z-index:1"><h1>Hello, {{ request.user.first_name|default:request.user.username }}</h1><p>What would you like to publish today?</p></div>
+  <div class="quick">{% for s in quick %}<a class="btn btn--sm" href="{% url 'dashboard:add' s.key %}">{% icon 'plus' 15 %} {{ s.singular|capfirst }}</a>{% endfor %}</div>
+</div>
+<div class="kpis">
+  {% for label, n, key, sub in counts %}<a class="card kpi" href="{% url 'dashboard:list' key %}"><span>{{ label }}</span><strong>{{ n|intcomma }}</strong><small>{{ sub }}</small></a>{% endfor %}
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card__head"><h3>Contact messages</h3><a href="{% url 'dashboard:list' 'messages' %}" class="btn btn--text btn--sm">All</a></div>
+    <ul class="list">{% for m in recent_messages %}<li><a href="{% url 'dashboard:view' 'messages' m.pk %}"><span class="dot {% if m.is_read %}dot--off{% endif %}"></span><span><b>{{ m.name }}</b> — {{ m.subject|truncatechars:40 }}</span><span class="meta">{{ m.created|naturaltime }}</span></a></li>{% empty %}<li class="empty" style="padding:30px">No messages yet.</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <div class="card__head"><h3>Volunteer applications</h3><a href="{% url 'dashboard:list' 'volunteers' %}" class="btn btn--text btn--sm">All</a></div>
+    <ul class="list">{% for v in recent_volunteers %}<li><a href="{% url 'dashboard:view' 'volunteers' v.pk %}"><span class="dot {% if v.is_reviewed %}dot--off{% endif %}"></span><span><b>{{ v.name }}</b> — {{ v.get_interest_display }}</span><span class="meta">{{ v.created|naturaltime }}</span></a></li>{% empty %}<li class="empty" style="padding:30px">No applications yet.</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <div class="card__head"><h3>Latest posts</h3><a href="{% url 'dashboard:add' 'posts' %}" class="btn btn--sun btn--sm">{% icon 'plus' 15 %} New post</a></div>
+    <ul class="list">{% for p in recent_posts %}<li><a href="{% url 'dashboard:edit' 'posts' p.pk %}"><span class="dot {% if p.is_published %}dot--off{% endif %}" title="{% if p.is_published %}Published{% else %}Draft{% endif %}"></span><span>{{ p.title|truncatechars:56 }}</span><span class="meta">{{ p.published|date:"j M Y" }}</span></a></li>{% empty %}<li class="empty" style="padding:30px">No posts yet.</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <div class="card__head"><h3>At a glance</h3></div>
+    <div class="card__body">
+      <p style="margin:0 0 10px"><b style="font-family:var(--display);font-size:28px">{{ reach|intcomma }}</b><br><span class="muted">people reached, summed from project records</span></p>
+      <p style="margin:16px 0 0"><b style="font-family:var(--display);font-size:28px">{{ subscribers|intcomma }}</b><br><span class="muted">newsletter subscribers</span> — <a href="{% url 'dashboard:list' 'subscribers' %}?export=csv">export CSV</a></p>
+      <p style="margin:16px 0 0"><a href="{% url 'dashboard:list' 'settings' %}">Edit contact details, hero text and social links →</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

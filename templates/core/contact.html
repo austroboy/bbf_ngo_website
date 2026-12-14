@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Contact" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+{% t "Contact" as crumb %}{% t "We would love to hear from you" as ttl %}{% t "Questions about a project, partnership ideas, media requests or a community that needs support — write to us." as ld %}
+{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
+<section class="section">
+  <div class="wrap two">
+    <div class="info-cards">
+      {% if site.address %}<div class="info" data-reveal><span class="ic">{% icon 'pin' 24 %}</span><div><small>{% t "Office" %}</small><span>{{ site|tr:'address'|linebreaksbr }}</span></div></div>{% endif %}
+      {% if site.phone %}<div class="info" data-reveal style="--d:100ms"><span class="ic">{% icon 'phone' 24 %}</span><div><small>{% t "Phone" %}</small><a href="tel:{{ site.phone|cut:'-'|cut:' ' }}">{{ site.phone|ltext }}</a>{% if site.phone_alt %}<br><a href="tel:{{ site.phone_alt|cut:'-'|cut:' ' }}">{{ site.phone_alt|ltext }}</a>{% endif %}</div></div>{% endif %}
+      {% if site.email %}<div class="info" data-reveal style="--d:200ms"><span class="ic">{% icon 'mail' 24 %}</span><div><small>{% t "Email" %}</small><a href="mailto:{{ site.email }}">{{ site.email }}</a>{% if site.email_alt %}<br><a href="mailto:{{ site.email_alt }}">{{ site.email_alt }}</a>{% endif %}</div></div>{% endif %}
+      {% if site.office_hours %}<div class="info" data-reveal style="--d:300ms"><span class="ic">{% icon 'clock' 24 %}</span><div><small>{% t "Office hours" %}</small><span>{{ site|tr:'office_hours' }}</span></div></div>{% endif %}
+    </div>
+    <div class="panel" data-reveal style="box-shadow:var(--sh)">
+      <span class="eyebrow">{% t "Send a message" %}</span>
+      <h3 style="font-size:26px;margin-bottom:20px">{% t "We usually reply within two working days" %}</h3>
+      <form class="form" method="post" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button class="btn btn--green btn--block" type="submit">{% t "Send message" %} {% icon 'arrow' 18 %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% if site.map_embed_url %}<section style="padding-bottom:clamp(60px,8vw,100px)"><div class="wrap"><div class="map" data-reveal><iframe src="{{ site.map_embed_url }}" loading="lazy" title="{% t 'Map to our office' %}" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></section>{% endif %}
+{% endblock %}

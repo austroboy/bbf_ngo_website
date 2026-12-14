@@ -1,0 +1,1 @@
+{% load static %}{% if src %}<img src="{{ src }}" alt="{{ alt|default:'' }}" loading="{{ loading|default:'lazy' }}" decoding="async" data-fallback="{% static 'img/emblem.png' %}">{% else %}<div class="ph"><img src="{% static 'img/emblem.png' %}" alt=""></div>{% endif %}

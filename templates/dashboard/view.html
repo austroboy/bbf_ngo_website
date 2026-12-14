@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}{% load bbf %}
+{% block title %}{{ obj }}{% endblock %}
+{% block crumb %} / {{ obj|truncatechars:40 }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div><h1>{{ obj }}</h1></div>
+  <div style="display:flex;gap:8px">
+    {% if obj.email %}<a class="btn btn--green" href="mailto:{{ obj.email }}?subject=Re: {{ obj.subject|default:'Bright Bangladesh Forum'|urlencode }}">{% icon 'mail' 16 %} Reply by email</a>{% endif %}
+    {% if section.flag %}<form method="post" action="{% url 'dashboard:toggle' section.key obj.pk %}">{% csrf_token %}<button class="btn btn--ghost">Mark as unread</button></form>{% endif %}
+    <a class="btn btn--ghost" href="{% url 'dashboard:delete' section.key obj.pk %}">{% icon 'trash' 16 %} Delete</a>
+  </div>
+</div>
+<div class="card detail"><div class="card__body"><dl>{% for label, value, name in fields %}<dt>{{ label|capfirst }}</dt><dd>{% if value|is_date %}{{ value|date:"j F Y, g:i a" }}{% else %}{{ value|default:"—" }}{% endif %}</dd>{% endfor %}</dl></div></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Gallery" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+<header class="banner">{% include "partials/img.html" with src=albums.0.cover|default:site.hero_src alt="" loading="eager" %}<div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{% t "Gallery" %}</span></nav>
+  <h1>{% t "Photos and films from our work" %}</h1>
+  <div class="pills"><a class="pill on" href="{% url 'gallery:index' %}">{% icon 'image' 16 %} {% t "Photo albums" %}</a><a class="pill" href="{% url 'gallery:videos' %}">{% icon 'play' 16 %} {% t "Videos" %}</a></div>
+</div></header>
+<section class="section"><div class="wrap">
+  <div class="albums">{% for a in albums %}
+    <a class="album" href="{{ a.get_absolute_url }}" data-reveal style="--d:{{ forloop.counter0 }}00ms">{% include "partials/img.html" with src=a.cover alt=a.title %}
+      <span class="badge count">{% icon 'image' 14 %} {{ a.photos.all|length|num }} {% t "photos" %}</span>
+      <div class="album__body"><h3>{{ a|tr:'title' }}</h3>{% if a.date %}<small style="opacity:.8">{{ a.date|ld:"F Y" }}</small>{% endif %}
+        <div class="album__strip">{% for ph in a.photos.all|slice:"1:5" %}<span><img src="{{ ph.img_src }}" alt="" loading="lazy"></span>{% endfor %}</div></div>
+    </a>
+  {% empty %}<div class="empty" style="grid-column:1/-1"><span class="ic">{% icon 'image' 30 %}</span><h3>{% t "No albums yet" %}</h3></div>{% endfor %}</div>
+</div></section>
+{% if videos %}<section class="section section--white"><div class="wrap"><div class="head" data-reveal><div><span class="eyebrow">{% t "Videos" %}</span><h2>{% t "Latest videos" %}</h2></div><a class="btn btn--soft" href="{% url 'gallery:videos' %}">{% t "All videos" %} {% icon 'arrow' 18 %}</a></div>{% include "gallery/_videos.html" %}</div></section>{% endif %}
+{% endblock %}

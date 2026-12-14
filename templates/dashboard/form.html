@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}{% load bbf %}
+{% block title %}{% if obj %}Edit {{ obj }}{% else %}Add {{ section.singular }}{% endif %}{% endblock %}
+{% block crumb %} / {% if obj %}{{ obj|truncatechars:40 }}{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div><h1>{% if section.singleton %}{{ section.label }}{% elif obj %}Edit {{ section.singular }}{% else %}Add {{ section.singular }}{% endif %}</h1>{% if section.help %}<p>{{ section.help }}</p>{% endif %}</div>
+  {% if public_url %}<a class="btn btn--ghost" href="{{ public_url }}" target="_blank">{% icon 'eye' 16 %} View on site</a>{% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<div class="form-layout">
+  <div class="card"><div class="card__body">
+    {% if form.non_field_errors %}<p class="f err">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {% if has_bn %}<div class="lang-note">{% icon 'globe' 18 %} Yellow boxes are the Bangla (বাংলা) version. Leave one empty and the site shows the English text there.</div>{% endif %}
+    {% if form.errors %}<p class="f err" style="margin-top:0">Some fields need attention — they are marked below.</p>{% endif %}
+    <div class="fields">
+    {% for f in form %}
+      {% with w=f.field.widget.input_type %}
+      {% if w == 'checkbox' %}
+        <div class="f f--bool">{{ f }}<label for="{{ f.id_for_label }}">{{ f.label }}{% if f.help_text %} <span class="help">— {{ f.help_text }}</span>{% endif %}</label></div>
+      {% elif w == 'file' %}
+        <div class="f f--file {% if 'image' in f.name or 'logo' in f.name %}{% else %}{% endif %}">
+          <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+          {% if f.value and f.value.url %}{% if 'image' in f.name or 'logo' in f.name %}<img class="preview" src="{{ f.value.url }}" alt="">{% else %}<a href="{{ f.value.url }}" target="_blank">Current file</a>{% endif %}{% elif f.name == 'image' and obj.image_url %}<img class="preview" src="{{ obj.image_url }}" alt=""><span class="help">Currently using the external image URL.</span>{% endif %}
+          <div class="file-input">{{ f }}</div>
+          {% if f.help_text %}<span class="help">{{ f.help_text }}</span>{% endif %}{% if f.errors %}<span class="err">{{ f.errors|join:" " }}</span>{% endif %}
+        </div>
+      {% else %}
+        <div class="f {% if f.field.widget.attrs.rows or 'url' in f.name %}f--full{% endif %} {% if f.name|slice:'-3:' == '_bn' %}f--bn{% endif %}">
+          <label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span style="color:var(--ember)">*</span>{% endif %}</label>
+          {{ f }}
+          {% if f.help_text %}<span class="help">{{ f.help_text }}</span>{% endif %}{% if f.errors %}<span class="err">{{ f.errors|join:" " }}</span>{% endif %}
+        </div>
+      {% endif %}
+      {% endwith %}
+    {% endfor %}
+    </div>
+  </div></div>
+  <aside>
+    <div class="card"><div class="card__body" style="display:grid;gap:10px">
+      <button class="btn btn--green" type="submit" name="save" style="justify-content:center">{% icon 'check' 16 %} Save</button>
+      {% if not section.singleton %}
+      <button class="btn btn--ghost" type="submit" name="save_continue" style="justify-content:center">Save and keep editing</button>
+      {% if section.can_add %}<button class="btn btn--ghost" type="submit" name="save_add" style="justify-content:center">Save and add another</button>{% endif %}
+      {% endif %}
+      {% if obj and not section.singleton %}<a class="btn btn--text" href="{% url 'dashboard:delete' section.key obj.pk %}" style="justify-content:center;color:var(--ember)">{% icon 'trash' 15 %} Delete</a>{% endif %}
+    </div></div>
+    {% if section.photos and not obj %}<div class="card"><div class="card__body muted" style="font-size:14px">Save first — then you can upload many photos at once.</div></div>{% endif %}
+  </aside>
+</div>
+</form>
+
+{% if photos is not None %}
+<div class="card" id="photos" style="margin-top:22px">
+  <div class="card__head"><h3>Photos ({{ photos|length }})</h3></div>
+  <div class="card__body">
+    <form method="post" enctype="multipart/form-data" action="{% url 'dashboard:photo_upload' section.key obj.pk %}">{% csrf_token %}
+      <label class="dropzone">{% icon 'image' 30 %}<div data-label="Drag photos here, or click to choose several">Drag photos here, or click to choose several</div><input type="file" name="photos" accept="image/*" multiple></label>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><div class="f" style="flex:1;min-width:220px"><input type="text" name="caption" placeholder="Optional caption for these photos"></div><button class="btn btn--green" type="submit" disabled>Upload</button></div>
+    </form>
+    <div class="photos">
+      {% for ph in photos %}<div class="photo"><img src="{{ ph.img_src }}" alt="" loading="lazy">
+        <form method="post" action="{% url 'dashboard:photo_action' section.key obj.pk ph.pk %}">{% csrf_token %}<input type="text" name="caption" value="{{ ph.caption }}" placeholder="Caption" aria-label="Caption"><button type="submit" name="action" value="save" title="Save caption">{% icon 'check' 15 %}</button><button type="submit" name="action" value="delete" title="Remove" data-confirm="Remove this photo?">{% icon 'trash' 15 %}</button></form>
+      </div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

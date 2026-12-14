@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Donors & partners" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+{% t "Donors & partners" as crumb %}{% t "The institutions that make our work possible" as ttl %}{% t "Government departments, UN agencies, international NGOs and foundations have funded and partnered with BBF." as ld %}
+{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
+<section class="section"><div class="wrap">
+  {% for label, items in groups %}
+  <div style="{% if not forloop.first %}margin-top:64px{% endif %}">
+    <div class="head" data-reveal><div><span class="eyebrow">{{ label|t }}</span><h2 style="font-size:clamp(26px,3vw,36px)">{{ items|length|num }} {% if label == 'Donor' %}{% t "donors" %}{% elif label == 'Partner' %}{% t "implementing partners" %}{% else %}{% t "networks and alliances" %}{% endif %}</h2></div></div>
+    <div class="pcards">{% for pt in items %}<a class="pcard" data-reveal {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %}><span class="pcard__logo">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="" loading="lazy">{% else %}{% icon 'handshake' 28 %}{% endif %}</span><b>{{ pt|tr:'name' }}</b>{% if pt.website %}<small>{% icon 'external' 13 %} {% t "Website" %}</small>{% endif %}</a>{% endfor %}</div>
+  </div>
+  {% endfor %}
+</div></section>
+<section class="section section--white" style="padding-top:0;background:transparent"><div class="wrap"><div class="cta" data-reveal>
+  {% include "partials/img.html" with src=bg alt="" %}
+  <div><span class="eyebrow eyebrow--light">{% t "Partner with us" %}</span><h2>{% t "Bring your resources where they reach furthest" %}</h2><p>{% t "We co-design programs with donors and partners, report transparently and stay in the community long after a project ends." %}</p><a class="btn btn--gold" href="{% url 'core:contact' %}">{% t "Talk to us" %} {% icon 'arrow' 18 %}</a></div>
+  <div class="ways"><div class="way"><span class="ic">{% icon 'shield' 22 %}</span><div><b>{% t "Registered and audited" %}</b><small>{% t "NGO Affairs Bureau No. 1829" %}</small></div></div><div class="way"><span class="ic">{% icon 'users' 22 %}</span><div><b>{% t "Community-rooted" %}</b><small>{% t "1,000+ community volunteers" %}</small></div></div><div class="way"><span class="ic">{% icon 'chart' 22 %}</span><div><b>{% t "Proven delivery" %}</b><small>{% t "Projects since 2003" %}</small></div></div></div>
+</div></div></section>
+{% endblock %}

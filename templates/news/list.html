@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "News & stories" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+<header class="banner">{% include "partials/img.html" with src=bg|default:site.hero_src alt="" loading="eager" %}<div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{{ crumb|t }}</span></nav>
+  <h1>{{ heading|t }}</h1>
+  <div class="pills">
+    {% with p=request.path %}
+    <a class="pill {% if p == '/news/' and not kind and not category %}on{% endif %}" href="{% url 'news:list' %}">{% t "Everything" %}</a>
+    <a class="pill {% if kind == 'news' %}on{% endif %}" href="{% url 'news:list' %}?kind=news">{% t "News" %}</a>
+    <a class="pill {% if kind == 'event' %}on{% endif %}" href="{% url 'events' %}">{% t "Events" %}</a>
+    <a class="pill {% if kind == 'story' %}on{% endif %}" href="{% url 'stories' %}">{% t "Field stories" %}</a>
+    <a class="pill {% if kind == 'press' %}on{% endif %}" href="{% url 'press' %}">{% t "Press releases" %}</a>
+    {% for c in categories %}<a class="pill {% if category == c.slug %}on{% endif %}" href="{% url 'news:list' %}?category={{ c.slug }}"># {{ c|tr:'name' }}</a>{% endfor %}
+    {% endwith %}
+  </div>
+</div></header>
+<section class="section"><div class="wrap">
+  {% if page_obj.object_list %}
+  <div class="cards cards--3">{% for post in page_obj %}{% include "partials/post_card.html" %}{% endfor %}</div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty"><span class="ic">{% icon 'news' 30 %}</span><h3>{% t "No posts here yet" %}</h3><p><a href="?">{% t "See all news" %}</a></p></div>
+  {% endif %}
+</div></section>
+{% endblock %}

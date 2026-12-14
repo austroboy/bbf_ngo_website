@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Our impact" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+{% t "Our impact" as crumb %}{% t "Twenty-five years of change, counted carefully" as ttl %}{% t "Every number on this page comes from our own project records — reach, places and partners since 2001." as ld %}
+{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
+<div class="wrap" style="margin-top:-70px;position:relative;z-index:2"><div class="stats" data-reveal>
+  <div class="stat"><span class="stat__icon">{% icon 'users' 26 %}</span><div><div class="stat__num"><span data-count="{{ total_reach }}">{{ total_reach|num }}</span></div><div class="stat__label">{% t "people reached by the projects listed on this site" %}</div></div></div>
+  <div class="stat"><span class="stat__icon">{% icon 'folder' 26 %}</span><div><div class="stat__num"><span data-count="{{ project_count }}">{{ project_count|num }}</span></div><div class="stat__label">{% t "projects delivered and running" %}</div></div></div>
+  <div class="stat"><span class="stat__icon">{% icon 'handshake' 26 %}</span><div><div class="stat__num"><span data-count="{{ partner_count }}">{{ partner_count|num }}</span></div><div class="stat__label">{% t "donors and partners" %}</div></div></div>
+  <div class="stat"><span class="stat__icon">{% icon 'pin' 26 %}</span><div><div class="stat__num"><span data-count="{{ area_count }}">{{ area_count|num }}</span></div><div class="stat__label">{% t "working areas across Chattogram division" %}</div></div></div>
+</div></div>
+
+<section class="section">
+  <div class="wrap two">
+    <div data-reveal><span class="eyebrow">{% t "Reach by theme" %}</span><h2>{% t "Who our projects have reached" %}</h2><p class="lede" style="margin-top:16px">{% t "Children and education make up the largest share — from school access in East Bakalia to second-chance learning for out-of-school children." %}</p><a class="btn btn--green" href="{% url 'projects:list' %}">{% t "Browse all projects" %} {% icon 'arrow' 18 %}</a></div>
+    <div class="panel" data-reveal style="--d:120ms">{% include "partials/bars.html" %}</div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "Growth over time" %}</span><h2>{% t "Projects started in each decade" %}</h2></div></div>
+    <div class="cols" data-reveal>{% for d, n, pct in decades %}<div class="col"><div class="col__bar"><span style="--h:{{ pct }}%"><b>{{ n|num }}</b></span></div><small>{{ d|ltext }}</small></div>{% endfor %}</div>
+  </div>
+</section>
+
+{% if biggest %}
+<section class="section">
+  <div class="wrap">
+    <div class="head" data-reveal><div><span class="eyebrow">{% t "Largest reach" %}</span><h2>{% t "Projects that reached the most people" %}</h2></div></div>
+    <div class="rank">{% for p in biggest %}<a class="rank__row" href="{{ p.get_absolute_url }}" data-reveal style="--d:{{ forloop.counter0 }}00ms"><span class="rank__n">{{ forloop.counter|num }}</span><span class="rank__img">{% include "partials/img.html" with src=p.img_src alt="" %}</span><span class="rank__t"><b>{{ p|tr:'title' }}</b><small>{{ p|tr:'beneficiaries' }}</small></span><span class="rank__v">{{ p.beneficiary_count|num }}</span></a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if stories %}
+<section class="section section--mint"><div class="wrap">
+  <div class="head" data-reveal><div><span class="eyebrow">{% t "Stories of change" %}</span><h2>{% t "Behind the numbers" %}</h2></div><a class="btn btn--soft" href="{% url 'stories' %}">{% t "All stories" %} {% icon 'arrow' 18 %}</a></div>
+  <div class="cards cards--3">{% for post in stories %}{% include "partials/post_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

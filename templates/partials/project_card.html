@@ -1,0 +1,14 @@
+{% load bbf %}<a class="card" href="{{ p.get_absolute_url }}" data-reveal style="--d:{{ forloop.counter0|default:0 }}00ms">
+  <div class="card__media">{% include "partials/img.html" with src=p.img_src alt=p.title %}
+    <div class="badges"><span class="badge {% if p.status == 'current' %}badge--live{% else %}badge--done{% endif %}">{{ p|choice:'status' }}</span>{% if p.short_name %}<span class="badge badge--gold">{{ p.short_name }}</span>{% endif %}</div>
+  </div>
+  <div class="card__body">
+    <h3>{{ p|tr:'title' }}</h3>
+    <p>{{ p|tr:'summary' }}</p>
+    <div class="meta">
+      {% if p.start_label %}<span>{% icon 'calendar' 16 %}{{ p|duration }}</span>{% endif %}
+      {% if p.beneficiaries %}<span>{% icon 'users' 16 %}{{ p|tr:'beneficiaries'|truncatechars:42 }}</span>{% endif %}
+    </div>
+    <div class="card__foot"><span class="muted">{{ p|choice:'theme' }}</span><span class="more">{% t "Details" %} {% icon 'arrow' 16 %}</span></div>
+  </div>
+</a>

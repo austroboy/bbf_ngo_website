@@ -1,0 +1,5 @@
+{% load bbf %}<a class="role" href="{{ item.get_absolute_url }}" data-reveal>
+  <span class="ic">{% if item.kind == 'tender' %}{% icon 'file' 24 %}{% elif item.kind == 'internship' %}{% icon 'book' 24 %}{% else %}{% icon 'briefcase' 24 %}{% endif %}</span>
+  <div><span class="badge {% if item.is_open %}badge--live{% else %}badge--done{% endif %}" style="margin-bottom:8px;box-shadow:none;background:var(--g-50)">{{ item|choice:'kind' }}</span><h3 style="font-size:19px">{{ item|tr:'title' }}</h3>{% if item.summary %}<p>{{ item|tr:'summary'|truncatewords:24 }}</p>{% endif %}</div>
+  <div class="role__when">{% if item.deadline %}<b>{{ item.deadline|ld:"j M Y" }}</b>{% if item.is_open %}{% t "Deadline" %}{% else %}{% t "Closed" %}{% endif %}{% else %}<b>{% t "Open" %}</b>{% t "Rolling" %}{% endif %}</div>
+</a>

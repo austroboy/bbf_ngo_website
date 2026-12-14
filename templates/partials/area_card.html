@@ -1,0 +1,5 @@
+{% load bbf %}<article class="warea" data-reveal style="--d:{{ forloop.counter0 }}00ms">
+  <div class="warea__media">{% include "partials/img.html" with src=a.img_src alt=a.name %}<span class="badge">{% icon 'pin' 14 %} {{ a|tr:'district' }}</span></div>
+  <div class="warea__body"><h3>{{ a|tr:'name' }}</h3><p>{{ a|tr:'description' }}</p>
+  {% with prs=a|trlines:'projects' %}{% if prs %}<div class="tags">{% for pr in prs|slice:":5" %}<span class="tag">{{ pr }}</span>{% endfor %}</div>{% endif %}{% endwith %}</div>
+</article>

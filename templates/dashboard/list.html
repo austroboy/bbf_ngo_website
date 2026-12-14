@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}{% load bbf %}
+{% block title %}{{ section.label }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div><h1>{{ section.label }}</h1><p>{{ total }} item{{ total|pluralize }}{% if section.help %}. {{ section.help }}{% endif %}</p></div>
+  <div style="display:flex;gap:8px">
+    {% if section.export %}<a class="btn btn--ghost" href="{% qs_replace export='csv' %}">{% icon 'download' 16 %} Export CSV</a>{% endif %}
+    {% if section.can_add %}<a class="btn btn--sun" href="{% url 'dashboard:add' section.key %}">{% icon 'plus' 16 %} Add {{ section.singular }}</a>{% endif %}
+  </div>
+</div>
+<div class="card">
+  <form class="toolbar" method="get">
+    {% if section.search %}<label class="search">{% icon 'search' 17 %}<input type="search" name="q" value="{{ q }}" placeholder="Search {{ section.label|lower }}…" aria-label="Search"></label>{% endif %}
+    {% for name, label, options, val in filter_options %}
+      <select name="{{ name }}" data-autosubmit aria-label="{{ label }}"><option value="">{{ label|capfirst }}: all</option>{% for k, v in options %}<option value="{{ k }}" {% if k == val %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    {% endfor %}
+    {% if q or active_filters %}<a class="btn btn--text btn--sm" href="?">Clear</a>{% endif %}
+  </form>
+  {% if rows %}
+  <form method="post" action="{% url 'dashboard:bulk' section.key %}">{% csrf_token %}
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th style="width:36px"><input type="checkbox" data-select-all aria-label="Select all"></th>{% if has_image %}<th></th>{% endif %}{% for h in headers %}<th>{{ h|capfirst }}</th>{% endfor %}<th></th></tr></thead>
+      <tbody>
+      {% for obj, cells, unread in rows %}
+        <tr class="{% if unread %}unread{% endif %}">
+          <td><input type="checkbox" name="ids" value="{{ obj.pk }}" aria-label="Select"></td>
+          {% if has_image %}<td>{% if obj.img_src %}<img class="thumb" src="{{ obj.img_src }}" alt="">{% else %}<span class="thumb"></span>{% endif %}</td>{% endif %}
+          {% for c in cells %}
+            {% if forloop.first %}<td class="title-cell"><a href="{% if section.inbox %}{% url 'dashboard:view' section.key obj.pk %}{% else %}{% url 'dashboard:edit' section.key obj.pk %}{% endif %}">{{ c|default:"(untitled)"|truncatechars:70 }}</a></td>
+            {% elif c|is_bool %}<td>{% if c %}<span class="pill">Yes</span>{% else %}<span class="pill pill--no">No</span>{% endif %}</td>
+            {% elif c|is_date %}<td class="muted">{{ c|date:"j M Y" }}</td>
+            {% else %}<td>{{ c|default_if_none:"—"|truncatechars:48 }}</td>{% endif %}
+          {% endfor %}
+          <td class="actions">
+            {% if obj.get_absolute_url %}<a class="icon-btn" href="{{ obj.get_absolute_url }}" target="_blank" title="View on site">{% icon 'eye' 16 %}</a>{% endif %}
+            {% if section.inbox %}<a class="icon-btn" href="{% url 'dashboard:view' section.key obj.pk %}" title="Open">{% icon 'mail' 16 %}</a>{% else %}<a class="icon-btn" href="{% url 'dashboard:edit' section.key obj.pk %}" title="Edit">{% icon 'edit' 16 %}</a>{% endif %}
+            <a class="icon-btn" href="{% url 'dashboard:delete' section.key obj.pk %}" title="Delete">{% icon 'trash' 16 %}</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="bulkbar">
+      <span class="muted" style="font-size:14px">With selected:</span>
+      {% if can_publish %}<button class="btn btn--ghost btn--sm" name="action" value="publish">Show on site</button><button class="btn btn--ghost btn--sm" name="action" value="unpublish">Hide from site</button>{% endif %}
+      <button class="btn btn--ghost btn--sm" name="action" value="delete" data-confirm="Delete the selected items? This cannot be undone.">{% icon 'trash' 15 %} Delete</button>
+    </div>
+  </form>
+  {% if page_obj.has_other_pages %}<div class="pager"><span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><span>{% if page_obj.has_previous %}<a class="btn btn--ghost btn--sm" href="{% qs_replace page=page_obj.previous_page_number %}">Previous</a>{% endif %} {% if page_obj.has_next %}<a class="btn btn--ghost btn--sm" href="{% qs_replace page=page_obj.next_page_number %}">Next</a>{% endif %}</span></div>{% endif %}
+  {% else %}
+  <div class="empty"><h3>{% if q or active_filters %}Nothing matches these filters{% else %}No {{ section.label|lower }} yet{% endif %}</h3>
+    <p>{% if q or active_filters %}<a href="?">Clear filters</a>{% elif section.can_add %}<a class="btn btn--sun" href="{% url 'dashboard:add' section.key %}">{% icon 'plus' 16 %} Add the first one</a>{% else %}New entries arrive from the website forms.{% endif %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

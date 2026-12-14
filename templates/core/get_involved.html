@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Support our work" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+{% t "Support our work" as crumb %}{% t "Stand with Chattogram's most marginalised communities" as ttl %}{% t "Give, volunteer or partner with us — every contribution reaches people in the city's poorest wards." as ld %}
+{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
+<section class="section">
+  <div class="wrap">
+    <div class="give-ways">
+      <div class="give" data-reveal><span class="ic">{% icon 'heart' 26 %}</span><h3>{% t "Donate" %}</h3><p>{% t "Fund emergency help for a family, school costs for a working child, or assistive devices for a person with a disability." %}</p><a class="btn btn--gold btn--sm" href="#give">{% t "How to give" %} {% icon 'arrow' 16 %}</a></div>
+      <div class="give" data-reveal style="--d:100ms"><span class="ic">{% icon 'hand' 26 %}</span><h3>{% t "Volunteer" %}</h3><p>{% t "Students, professionals and retirees all volunteer with us — in the field, in classrooms and behind the camera." %}</p><a class="btn btn--gold btn--sm" href="#volunteer">{% t "Apply now" %} {% icon 'arrow' 16 %}</a></div>
+      <div class="give" data-reveal style="--d:200ms"><span class="ic">{% icon 'handshake' 26 %}</span><h3>{% t "Partner with us" %}</h3><p>{% t "Donors, companies and organisations can co-design programs with us and receive full reports." %}</p><a class="btn btn--gold btn--sm" href="{% url 'core:contact' %}">{% t "Talk to us" %} {% icon 'arrow' 16 %}</a></div>
+    </div>
+  </div>
+</section>
+<section class="section section--white" id="give">
+  <div class="wrap two">
+    <div data-reveal>
+      <span class="eyebrow">{% t "Give" %}</span>
+      <h2>{% t "Support a program directly" %}</h2>
+      <div class="prose" style="margin:20px 0 24px;font-size:17px">{{ site|tr:'donate_text'|markup }}</div>
+      {% if site.bank_details %}<div class="panel" style="background:var(--g-50)"><h4 style="display:flex;gap:10px;align-items:center;margin-bottom:10px">{% icon 'shield' 20 %} {% t "Payment details" %}</h4><div class="prose" style="font-size:16px">{{ site|tr:'bank_details'|markup }}</div></div>{% endif %}
+      {% if total_reach %}<p class="muted" style="margin-top:22px">{% t "Projects on this site report a combined reach of" %} <b style="color:var(--ink)">{{ total_reach|num }}</b> {% t "people." %}</p>{% endif %}
+    </div>
+    <div id="volunteer" class="panel" data-reveal style="--d:120ms;box-shadow:var(--sh)">
+      <span class="eyebrow">{% t "Volunteer" %}</span>
+      <h3 style="font-size:26px">{% t "Give your time and skills" %}</h3>
+      <p class="muted" style="margin:8px 0 22px">{% t "Tell us how you would like to help and we will be in touch." %}</p>
+      <form class="form" method="post" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button class="btn btn--green btn--block" type="submit">{% t "Send application" %} {% icon 'arrow' 18 %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% if open_roles %}
+<section class="section"><div class="wrap">
+  <div class="head" data-reveal><div><span class="eyebrow">{% t "Work with us" %}</span><h2>{% t "Open opportunities" %}</h2></div><a class="btn btn--soft" href="{% url 'careers:list' %}">{% t "See all" %} {% icon 'arrow' 18 %}</a></div>
+  <div class="roles">{% for item in open_roles %}{% include "partials/role_row.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

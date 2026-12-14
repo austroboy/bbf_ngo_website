@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Team & committee" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+{% t "Team & committee" as crumb %}{% t "The people behind BBF" as ttl %}{% t "An elected Executive Council sets direction; a dedicated team and hundreds of volunteers carry the work into communities." as ld %}
+{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld %}
+<section class="section">
+  <div class="wrap">
+    {% for label, people in groups %}
+    <div style="{% if not forloop.first %}margin-top:72px{% endif %}">
+      <div class="head" data-reveal><div><span class="eyebrow">{{ label|t }}</span></div></div>
+      <div class="team">{% for m in people %}<div class="member" data-reveal style="--d:{{ forloop.counter0 }}00ms"><div class="member__photo">{% if m.img_src %}<img src="{{ m.img_src }}" alt="{{ m.name }}" loading="lazy">{% else %}<span class="mono">{{ m.initials }}</span>{% endif %}</div><h4>{{ m|tr:'name' }}</h4><p>{{ m|tr:'designation' }}</p></div>{% endfor %}</div>
+    </div>
+    {% empty %}
+    <div class="empty" data-reveal><span class="ic">{% icon 'users' 32 %}</span><h3>{% t "Team profiles are being updated" %}</h3><p>{% t "Committee and staff profiles will appear here soon." %}</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

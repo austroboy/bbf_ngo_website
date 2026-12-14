@@ -1,0 +1,75 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Who we are" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block content %}
+{% t "Who we are" as crumb %}{% t "A voluntary organisation built by Chattogram's own social workers" as ttl %}
+{% include "partials/banner.html" with title=ttl crumb=crumb lede=site|tr:'tagline' %}
+
+<section class="section">
+  <div class="wrap about">
+    <div class="collage" data-reveal>
+      <span class="collage__ring"></span>
+      <div class="collage__main">{% include "partials/img.html" with src=img1|default:site.hero_src alt="" %}</div>
+      <div class="collage__small">{% include "partials/img.html" with src=img2 alt="" %}</div>
+      <div class="collage__badge"><span class="sun-dot"></span><div><b>{% bn_year site.founded_year %}</b><span>{% t "Founded in Chattogram" %}</span></div></div>
+    </div>
+    <div data-reveal style="--d:120ms">
+      <span class="eyebrow">{% t "Our story" %}</span>
+      <h2>{% t "Founded for the people the system leaves out" %}</h2>
+      <div class="prose" style="margin-top:20px;font-size:17px">
+        <p>{{ site|tr:'about_short' }}</p>
+        <p>{% t "BBF was founded to respond to extreme poverty, widespread illiteracy, frequent violations of people's rights and deep inequality. It became a formal organisation on 2 January 2001, through the combined effort of a group of committed social workers in Chattogram." %}</p>
+        <p>{% t "Since then we have worked with women in the slums, working children, fisher communities, persons with disabilities, young people and the urban poor." %}</p>
+      </div>
+      <div class="vm">
+        <div class="vm__card"><span class="ic">{% icon 'star' 22 %}</span><h4>{% t "Our vision" %}</h4><p>{{ site|tr:'vision' }}</p></div>
+        <div class="vm__card"><span class="ic">{% icon 'target' 22 %}</span><h4>{% t "Our mission" %}</h4><p>{{ site|tr:'mission' }}</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if stats %}
+<div class="wrap" style="margin-bottom:clamp(40px,6vw,80px)"><div class="stats" data-reveal>
+  {% for s in stats %}<div class="stat"><span class="stat__icon">{% cycle 'globe' 'folder' 'users' 'leaf' as sic silent %}{% icon sic 26 %}</span><div><div class="stat__num"><span data-count="{{ s.value }}">{{ s.value|num }}</span>{{ s.suffix|t }}</div><div class="stat__label">{{ s|tr:'label' }}</div></div></div>{% endfor %}
+</div></div>
+{% endif %}
+
+{% if values %}
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "Core values" %}</span><h2>{% t "What we hold ourselves to" %}</h2></div></div>
+    <div class="values">{% for v in values %}<div class="value" data-reveal style="--d:{{ forloop.counter0 }}00ms"><span class="ic">{% cycle 'flag' 'users' 'heart' 'shield' 'hand' as vic silent %}{% icon vic 24 %}</span><h4>{{ v|tr:'title' }}</h4><p>{{ v|tr:'text' }}</p></div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap two">
+    <div data-reveal>
+      <span class="eyebrow">{% t "Governance" %}</span>
+      <h2>{% t "Accountable to members, communities and donors" %}</h2>
+      <p class="lede" style="margin-top:18px">{% t "A General Council elects a seven-member Executive Council, which oversees a Senior Management Team. 45 full-time and 19 part-time staff work alongside 35 office volunteers and more than 1,000 community volunteers." %}</p>
+      <a class="btn btn--green" href="{% url 'core:team' %}">{% t "Meet the team" %} {% icon 'arrow' 18 %}</a>
+    </div>
+    {% if registrations %}<div class="regs" style="grid-template-columns:1fr">{% for r in registrations %}<div class="reg" data-reveal style="--d:{{ forloop.counter0 }}00ms"><span class="ic">{% icon 'shield' 26 %}</span><small>{{ r|tr:'authority' }}</small><b>{{ r.number|ltext }}</b><span>{% t "Registered" %} {{ r|tr:'date'|ltext }}</span></div>{% endfor %}</div>{% endif %}
+  </div>
+</section>
+
+{% if milestones %}
+<section class="section section--mint" id="journey">
+  <div class="wrap">
+    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "Our journey" %}</span><h2>{% t "Milestones along the way" %}</h2></div></div>
+    <div class="stages">{% for m in milestones %}<div class="stage" data-reveal><b>{{ m.year|ltext }}</b><h4>{{ m|tr:'title' }}</h4>{% if m.text %}<p>{{ m|tr:'text' }}</p>{% endif %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if partners %}
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "Donors & partners" %}</span><h2>{% t "Who we have worked with" %}</h2></div></div>
+    <div class="logos">{% for pt in partners %}<a class="logo-tile" data-reveal {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %} title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt.name }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

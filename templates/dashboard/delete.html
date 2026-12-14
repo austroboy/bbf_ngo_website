@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px"><div class="card__body">
+  <h1 style="font-size:26px;margin-bottom:10px">Delete “{{ obj }}”?</h1>
+  <p class="muted">This removes it from the website and the dashboard permanently{% if section.photos %}, including all its photos{% endif %}.</p>
+  <form method="post" style="display:flex;gap:10px;margin-top:20px">{% csrf_token %}<button class="btn btn--danger" type="submit">Delete permanently</button><a class="btn btn--ghost" href="{% url 'dashboard:list' section.key %}">Cancel</a></form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}{% load static %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="login">
+  <div class="login__art">
+    <div style="display:flex;gap:12px;align-items:center;position:relative;z-index:1"><img src="{% static 'img/emblem.png' %}" alt="" width="44" style="background:#fff;border-radius:50%;padding:4px"><strong style="color:#fff;font-family:var(--display);font-size:18px">{{ site.name }}</strong></div>
+    <h2 style="position:relative;z-index:1">Every page of the website, managed from here.</h2>
+    <div class="login__sun"></div>
+  </div>
+  <div class="login__form">
+    <form method="post">{% csrf_token %}
+      <h1 style="font-size:30px">Sign in</h1>
+      <p class="muted" style="margin:0">Staff account required.</p>
+      {% if form.errors %}<p class="f err" style="margin:0">Username or password is incorrect. Check both and try again.</p>{% endif %}
+      <div class="f"><label for="id_username">Username</label><input type="text" name="username" id="id_username" autofocus autocomplete="username" required></div>
+      <div class="f"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn--green" type="submit" style="justify-content:center;padding:13px">Sign in</button>
+      <a href="{% url 'core:home' %}" class="muted" style="font-size:14px">← Back to website</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

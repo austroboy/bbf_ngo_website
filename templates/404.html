@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Page not found" %}{% endblock %}
+{% block header_attr %}data-solid{% endblock %}
+{% block content %}
+<section class="err-page" style="background:radial-gradient(600px 400px at 50% 20%, var(--gold-100), transparent 70%)"><div class="wrap">
+  <div class="big">{% bn_year 404 %}</div>
+  <h1 style="font-size:clamp(30px,4vw,48px);margin-top:10px">{% t "This page has moved or no longer exists" %}</h1>
+  <p class="lede" style="margin:18px auto 32px">{% t "Our website was rebuilt, so older links may point nowhere. Search for what you need, or start from the homepage." %}</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn--green" href="{% url 'core:home' %}">{% t "Go to homepage" %}</a><button class="btn btn--soft" type="button" data-search-open>{% icon 'search' 18 %} {% t "Search" %}</button></div>
+</div></section>
+{% endblock %}

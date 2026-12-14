@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ post|tr:'title' }} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block description %}{{ post|tr:'excerpt'|truncatechars:160 }}{% endblock %}
+{% block content %}
+<header class="banner">{% include "partials/img.html" with src=post.img_src|default:site.hero_src alt="" loading="eager" %}<div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<a href="{% url 'news:list' %}">{% t "News" %}</a>{% icon 'chevron-r' 14 %}<span>{{ post|choice:'kind' }}</span></nav>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"><span class="badge">{{ post|choice:'kind' }}</span><span class="badge">{% icon 'calendar' 14 %} {{ post.published|ld:"j F Y" }}</span>{% if post.category %}<span class="badge badge--gold">{{ post.category|tr:'name' }}</span>{% endif %}</div>
+  <h1 style="max-width:24ch;font-size:clamp(32px,4.2vw,56px)">{{ post|tr:'title' }}</h1>
+  {% if post.excerpt %}<p class="lede">{{ post|tr:'excerpt' }}</p>{% endif %}
+</div></header>
+<section class="section">
+  <div class="wrap" style="max-width:900px">
+    {% if post.kind == 'event' and post.event_date %}<div class="info" style="margin-bottom:30px"><span class="ic">{% icon 'calendar' 24 %}</span><div><small>{% t "Event date" %}</small><span>{{ post.event_date|ld:"l, j F Y" }}{% if post.event_place %} — {{ post|tr:'event_place' }}{% endif %}</span></div></div>{% endif %}
+    {% if post.img_src %}<div class="hero-img" data-reveal>{% include "partials/img.html" with src=post.img_src alt=post.title %}</div>{% endif %}
+    <article class="panel" style="padding:clamp(26px,5vw,56px)" data-reveal><div class="prose">{{ post|tr:'body'|markup }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:40px;padding-top:24px;border-top:1px dashed var(--line)">
+        <span class="muted">{% if post.author %}{% t "By" %} <b style="color:var(--ink)">{{ post|tr:'author' }}</b>{% endif %}</span>
+        <div class="share"><a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener" aria-label="Facebook">{% icon 'facebook' 18 %}</a><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener" aria-label="LinkedIn">{% icon 'linkedin' 18 %}</a><a href="mailto:?subject={{ post.title|urlencode }}&body={{ request.build_absolute_uri|urlencode }}" aria-label="Email">{% icon 'mail' 18 %}</a></div>
+      </div>
+    </article>
+    <a class="btn btn--soft" style="margin-top:28px" href="{% url 'news:list' %}">{% icon 'arrow-left' 18 %} {% t "All news" %}</a>
+  </div>
+</section>
+{% if more %}<section class="section section--white"><div class="wrap"><div class="head" data-reveal><div><span class="eyebrow">{% t "Keep reading" %}</span><h2>{% t "More stories" %}</h2></div></div><div class="cards cards--3">{% for post in more %}{% include "partials/post_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}
