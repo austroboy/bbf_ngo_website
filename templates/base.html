@@ -9,11 +9,11 @@
   <meta property="og:description" content="{{ site|tr:'tagline' }}">
   <meta property="og:type" content="website">
   {% if site.hero_src %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.hero_src }}">{% endif %}
-  <meta name="theme-color" content="#e9efe5">
+  <meta name="theme-color" content="#1d8a57">
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}?v=5">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=6">
-  <link rel="stylesheet" href="{% static 'css/sage.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'css/modern.css' %}?v=7">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -178,7 +178,7 @@
 {% if messages %}<div class="toasts" role="status">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}toast--error{% endif %}">{% icon 'check' 18 %}<span>{{ m }}</span></div>{% endfor %}</div>{% endif %}
 {% csrf_token %}
 <script src="{% static 'js/site.js' %}?v=5" defer></script>
-<script src="{% static 'js/bhor.js' %}?v=6" defer></script>
+<script src="{% static 'js/bhor.js' %}?v=7" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

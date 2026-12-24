@@ -37,6 +37,13 @@
     }));
   });
 
+  // gentle reveal, once per block
+  const rv = $$("[data-reveal]");
+  if (rv.length && "IntersectionObserver" in window && !calm) {
+    const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+    rv.forEach(el => ro.observe(el));
+  } else rv.forEach(el => el.classList.add("in"));
+
   // 3 · count up once when the ledger comes into view
   const nums = $$("[data-count]");
   if (nums.length && "IntersectionObserver" in window && !calm) {
