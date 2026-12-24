@@ -9,14 +9,14 @@
   <meta property="og:description" content="{{ site|tr:'tagline' }}">
   <meta property="og:type" content="website">
   {% if site.hero_src %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.hero_src }}">{% endif %}
-  <meta name="theme-color" content="#0c3b2a">
+  <meta name="theme-color" content="#0e2f2a">
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/bhor.css' %}?v=5">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">{% t "Skip to content" %}</a>
 
 <div class="topline no-print">
@@ -177,7 +177,8 @@
 <div class="lightbox" id="lightbox"><button class="lb-x" type="button" aria-label="{% t 'Close' %}">{% icon 'close' 22 %}</button><button class="lb-p" type="button" aria-label="{% t 'Previous' %}">{% icon 'arrow-left' 22 %}</button><img src="" alt=""><button class="lb-n" type="button" aria-label="{% t 'Next' %}">{% icon 'arrow' 22 %}</button></div>
 {% if messages %}<div class="toasts" role="status">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}toast--error{% endif %}">{% icon 'check' 18 %}<span>{{ m }}</span></div>{% endfor %}</div>{% endif %}
 {% csrf_token %}
-<script src="{% static 'js/site.js' %}?v=4" defer></script>
+<script src="{% static 'js/site.js' %}?v=5" defer></script>
+<script src="{% static 'js/bhor.js' %}?v=5" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

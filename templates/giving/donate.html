@@ -107,7 +107,7 @@
           </div>
           <label class="check"><input type="checkbox" name="show_on_wall" {% if form.show_on_wall.value %}checked{% endif %}><span>{% t "Show my name on the donor appreciation wall" %}</span></label>
         </div>
-        <div class="field" style="margin-top:14px"><label for="id_message">{% t "A message for BBF" %} <span class="opt">({% t "optional" %})</span></label><textarea id="id_message" name="message" rows="2" maxlength="500">{{ form.message.value|default:'' }}</textarea></div>
+        <div class="field" style="margin-top:14px"><label for="id_message">{% t "A message for BBF" %} <span class="muted small">({% t "optional" %})</span></label><textarea id="id_message" name="message" rows="2" maxlength="500">{{ form.message.value|default:'' }}</textarea></div>
         <input type="text" name="website" class="sr" tabindex="-1" autocomplete="off">
       </div>
 

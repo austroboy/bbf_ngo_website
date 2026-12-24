@@ -1,6 +1,22 @@
 """Bangla interface text. Key = English text used in templates ({% t "..." %}) and code (t("..."))."""
 
 BN = {
+    'Our work, counted carefully': 'আমাদের কাজ, যত্ন নিয়ে গোনা',
+    'Amounts are contributions towards each need, not a fixed price.': 'পরিমাণগুলো প্রতিটি প্রয়োজনে অবদান মাত্র, নির্দিষ্ট মূল্য নয়।',
+    'Ask': 'জিজ্ঞেস করুন',
+    'Choose an amount': 'পরিমাণ বেছে নিন',
+    'Give now': 'এখনই দিন',
+    'How do I start a fundraiser?': 'কীভাবে ফান্ডরেইজার শুরু করব?',
+    'How is my donation used?': 'আমার অনুদান কীভাবে ব্যবহার হয়?',
+    'Support this': 'সহায়তা করুন',
+    'Supported by': 'সহায়তায়',
+    'The full journey': 'পুরো যাত্রা',
+    'What projects are running now?': 'এখন কোন প্রকল্পগুলো চলছে?',
+    'What your gift becomes': 'আপনার অনুদান যা হয়ে ওঠে',
+    'Who funds BBF?': 'বিবিএফ-কে কারা অর্থায়ন করে?',
+    'certificate': 'সনদ',
+    'of the project period': 'প্রকল্পের মেয়াদ পার হয়েছে',
+    'Where': 'কোথায়',
     'with spending reported': 'ব্যয়ের প্রতিবেদনসহ',
     '1,000+ community volunteers': '১,০০০+ কমিউনিটি স্বেচ্ছাসেবক',
     '1. Tell the story': '১. ঘটনাটি জানান',

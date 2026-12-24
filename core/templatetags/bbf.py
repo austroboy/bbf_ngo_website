@@ -248,3 +248,33 @@ def get_item(d, key):
         return d.get(key)
     except AttributeError:
         return None
+
+
+@register.simple_tag(name="echo")
+def echo_tag(text):
+    """The same phrase in the *other* language (Bangla under English headings, English under Bangla)."""
+    from core.i18n import BN, is_bn
+    if is_bn():
+        return text
+    return BN.get(text, "")
+
+
+@register.filter
+def months_pct(project):
+    """How far through its planned period a project is (0–100), from 'Month YYYY' labels."""
+    import datetime
+    months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+              "november", "december"]
+
+    def parse(label):
+        try:
+            m, y = (label or "").split()
+            return int(y) * 12 + months.index(m.lower())
+        except Exception:
+            return None
+    a, b = parse(project.start_label), parse(project.end_label)
+    if a is None or b is None or b <= a:
+        return None
+    today = datetime.date.today()
+    now = today.year * 12 + today.month - 1
+    return max(0, min(100, round((now - a) * 100 / (b - a))))

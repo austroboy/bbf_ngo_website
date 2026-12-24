@@ -65,22 +65,43 @@ def _photos(n=12):
 
 # ------------------------------------------------------------------ pages
 def home(request):
+    import json
     proposed = Project.objects.filter(is_published=True, status="proposed")
+    published = Project.objects.filter(is_published=True)
+    programs = list(Program.objects.filter(is_active=True).annotate(
+        n=Count("projects", filter=Q(projects__is_published=True))))
+    for pg in programs:
+        pg.cover = pg.img_src or next((x.img_src for x in published.filter(program=pg).exclude(status="proposed")
+                                       if x.img_src), "")
+    ongoing = list(published.filter(status="ongoing")[:4])
+    stage = [x for x in [SiteSettings.load().hero_src] if x]
+    stage += [x.img_src for x in ongoing if x.img_src] + _photos(8)
+    seen, slides = set(), []
+    for src in stage:
+        if src not in seen:
+            seen.add(src)
+            slides.append(src)
     ctx = {
         "nums": impact_numbers(),
-        "programs": Program.objects.filter(is_active=True),
-        "featured": Project.objects.filter(is_published=True, status="ongoing")[:3],
-        "proposed": proposed[:3],
+        "programs": programs,
+        "featured": ongoing,
+        "completed": published.filter(status="completed").exclude(image="", image_url="")[:6],
+        "proposed": proposed[:4],
         "options": DonationOption.objects.filter(is_active=True)[:6],
         "campaigns": Campaign.objects.filter(status="live")[:3],
         "voices": Voice.objects.filter(is_active=True)[:8],
         "voice_groups": voice_groups(),
-        "posts": Post.objects.filter(is_published=True, published__lte=timezone.now())[:3],
+        "posts": Post.objects.filter(is_published=True, published__lte=timezone.now())[:4],
         "partners": Partner.objects.filter(is_active=True),
         "totals": giving_totals(),
         "fy": FinancialYear.objects.filter(is_active=True).first(),
         "registrations": Registration.objects.filter(is_active=True),
-        "photos": _photos(6),
+        "photos": _photos(10),
+        "slides": slides[:6],
+        "milestones": Milestone.objects.filter(is_active=True),
+        "areas": WorkArea.objects.filter(is_active=True),
+        "map_json": json.dumps(map_points()),
+        "groups": group_reach(),
     }
     return render(request, "core/home.html", ctx)
 

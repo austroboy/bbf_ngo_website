@@ -2,8 +2,8 @@
   --ink: #1c2a24; --ink-2: #4a5b54; --ink-3: #7c8a84;
   --laurel: #146b48; --laurel-900: #0c3b2a; --sun: #f2b33d; --marigold: #e39a1c; --ember: #d9534f;
   --bg: #f4f6f1; --card: #fff; --line: #e1e7dd; --line-2: #eff2ec; --mist: #e7f3ec;
-  --display: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
-  --body: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --display: "Figtree", "Hind Siliguri", system-ui, sans-serif;
+  --body: "Figtree", "Hind Siliguri", system-ui, -apple-system, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15.5px/1.55 var(--body); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
