@@ -18,7 +18,7 @@ def nav(pages):
             _i(r("core:journey"), "What we did & what's next", "25 years and the road ahead", "flag"),
             _i(r("core:faq"), "Questions & answers", "Quick, simple answers", "quote"),
         ]},
-        {"label": "Our work", "pages": by("work"), "items": [
+        {"label": "Focus Area", "pages": by("work"), "items": [
             _i(r("core:programs"), "Programs", "Seven areas we work in", "compass"),
             _i(r("core:projects"), "Projects", "Ongoing, completed and proposed", "folder"),
             _i(r("core:impact"), "Impact", "Reach, results and the live map", "chart"),

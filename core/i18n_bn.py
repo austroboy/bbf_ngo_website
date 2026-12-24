@@ -1,6 +1,7 @@
 """Bangla interface text. Key = English text used in templates ({% t "..." %}) and code (t("..."))."""
 
 BN = {
+    'Focus Area': 'ফোকাস এরিয়া',
     '3 government registrations': '৩টি সরকারি নিবন্ধন',
     'Anonymous if you wish': 'চাইলে নাম গোপন রাখুন',
     'Department of Social Services and Department of Youth Development': 'সমাজসেবা অধিদপ্তর ও যুব উন্নয়ন অধিদপ্তর',
