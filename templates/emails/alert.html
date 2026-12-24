@@ -1,0 +1,2 @@
+{% extends "emails/_layout.html" %}
+{% block body %}<h2 style="margin:0 0 12px;font-size:19px">{{ subject }}</h2>{% for l in lines %}{% if l %}<p style="margin:0 0 6px">{{ l }}</p>{% endif %}{% endfor %}<p style="margin-top:18px"><a href="{{ site_url }}/dashboard/" style="background:#146b48;color:#fff;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:700">Open dashboard</a></p>{% endblock %}

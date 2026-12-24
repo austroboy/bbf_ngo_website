@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "What we did & what's next" %}{% endblock %}
+{% block content %}
+{% t "What we did & what's next" as crumb %}{% t "25 years of work — and the road ahead" as ttl %}{% t "On the left, what is finished. On the right, what we are doing now and want to do next." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+<section class="section" style="padding-top:36px"><div class="wrap">
+  <div class="grid g3" style="margin-bottom:28px">
+    <div class="tn"><b>{{ completed|length|num }}</b><span>{% t "projects completed" %}</span></div>
+    <div class="tn"><b>{{ ongoing|length|num }}</b><span>{% t "projects running now" %}</span></div>
+    <div class="tn"><b>{{ proposed|length|num }}</b><span>{% t "new projects seeking funding" %}</span></div>
+  </div>
+  <div class="grid g2" style="align-items:start;gap:28px">
+    <div>
+      <h2 style="font-size:1.5rem;margin-bottom:16px">{% icon 'check' 22 %} {% t "What we have done" %}</h2>
+      <div class="tl">
+        {% for m in done_ms %}<div class="tl__i"><b class="y">{{ m.year|ltext }}</b><h4>{{ m|tr:'title' }}</h4>{% if m.text %}<p>{{ m|tr:'text' }}</p>{% endif %}</div>{% endfor %}
+        {% for p in completed %}<a class="tl__i" href="{{ p.get_absolute_url }}" style="color:var(--ink);display:block"><b class="y">{% bn_year p.start_year %}</b><h4>{{ p|tr:'title' }}</h4><p>{{ p|tr:'beneficiaries' }}{% if p.funder %} · {{ p|tr:'funder'|truncatechars:60 }}{% endif %}</p></a>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <h2 style="font-size:1.5rem;margin-bottom:16px">{% icon 'sparkle' 22 %} {% t "Now & next" %}</h2>
+      <div class="tl">
+        {% for p in ongoing %}<a class="tl__i" href="{{ p.get_absolute_url }}" style="color:var(--ink);display:block"><b class="y">{% t "Now" %}</b><h4>{{ p|tr:'title' }}</h4><p>{{ p|duration }}{% if p.funder %} · {{ p|tr:'funder'|truncatechars:50 }}{% endif %}</p></a>{% endfor %}
+        {% for m in next_ms %}<div class="tl__i next"><b class="y">{{ m.year|ltext }}</b><h4>{{ m|tr:'title' }}</h4>{% if m.text %}<p>{{ m|tr:'text' }}</p>{% endif %}</div>{% endfor %}
+        {% for p in proposed %}<a class="tl__i next" href="{{ p.get_absolute_url }}" style="color:var(--ink);display:block"><b class="y">{% t "Seeking funding" %}</b><h4>{{ p|tr:'title' }}</h4>{% if p.budget %}<p>{% t "Budget" %} ৳{{ p.budget|num }}{% if p.budget_is_indicative %} ({% t "indicative" %}){% endif %} · {% t "raised" %} ৳{{ p.raised|num }}</p>{% endif %}</a>{% endfor %}
+      </div>
+      <a class="btn btn--sun" style="margin-top:20px" href="{% url 'core:projects' %}?status=proposed">{% icon 'heart' 17 %} {% t "Help start the next project" %}</a>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

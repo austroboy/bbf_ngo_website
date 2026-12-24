@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Feedback status" %}{% endblock %}
+{% block content %}
+{% t "Check your feedback status" as ttl %}{% t "Enter the reference number you received (like FB-2612-0001)." as ld %}
+{% include "partials/phead.html" with title=ttl lede=ld %}
+<section class="section" style="padding-top:32px"><div class="wrap narrow">
+  <form class="trackbox" method="get"><input name="ref" value="{{ ref }}" placeholder="FB-0000-0000" aria-label="{% t 'Reference number' %}"><button class="btn btn--green">{% icon 'search' 17 %} {% t "Check" %}</button></form>
+  {% if ref and not fb %}<div class="empty" style="margin-top:22px"><h3>{% t "No feedback found with this number" %}</h3><p>{% t "Check the number and try again, or call us." %}</p></div>{% endif %}
+  {% if fb %}<div class="panel" style="margin-top:22px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="font-size:1.2rem">{{ fb.reference }}</b><span class="badge {% if fb.status == 'resolved' %}{% else %}badge--sun{% endif %}">{{ fb|choice:'status' }}</span></div>
+    <p class="small muted" style="margin-top:6px">{{ fb|choice:'category' }} · {{ fb.created|ld:"j F Y" }}</p>
+    {% if fb.response %}<div class="note" style="margin-top:14px"><b>{% t "Our response" %}</b><br>{{ fb.response|linebreaksbr }}</div>{% else %}<p style="margin-top:14px">{% t "Our team is reviewing it. Please check again later." %}</p>{% endif %}
+  </div>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Start a fundraiser" %}{% endblock %}
+{% block content %}
+{% t "Start a fundraiser" as ttl %}{% t "Tell us who needs help. BBF verifies every fundraiser before it goes live." as ld %}
+{% url 'giving:campaigns' as pu %}{% t "Fundraisers" as pl %}
+{% include "partials/phead.html" with title=ttl lede=ld parent_url=pu parent_label=pl %}
+<section class="section" style="padding-top:32px"><div class="wrap detail">
+  <form class="panel form" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "partials/fields.html" %}
+    <label class="check"><input type="checkbox" name="agree" required {% if form.agree.value %}checked{% endif %}><span>{% t "I confirm the information is true, and I agree that BBF receives the money and pays the beneficiary after verification." %}</span></label>
+    {% if form.agree.errors %}<p class="err">{% t "Please confirm to continue." %}</p>{% endif %}
+    <button class="btn btn--green btn--lg" type="submit">{% t "Send for verification" %} {% icon 'arrow' 18 %}</button>
+  </form>
+  <aside class="sticky"><div class="panel panel--tint">
+    <h3>{% t "How it works" %}</h3>
+    <ol class="list-num" style="margin-top:12px">
+      <li>{% t "You send the story and a supporting document." %}</li>
+      <li>{% t "BBF calls you and checks the facts (2–3 working days)." %}</li>
+      <li>{% t "The fundraiser goes live. Share the link with friends." %}</li>
+      <li>{% t "Gifts come to BBF. We pay the hospital, school or family directly." %}</li>
+    </ol>
+    <p class="small muted" style="margin-top:12px">{% t "BBF may refuse fundraisers it cannot verify. Your document is only seen by staff." %}</p>
+  </div></aside>
+</div></section>
+{% endblock %}

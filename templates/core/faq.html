@@ -1,16 +1,10 @@
 {% extends "base.html" %}{% load bbf %}
-{% block title %}{% t "FAQ" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block title %}{% t "Questions & answers" %}{% endblock %}
 {% block content %}
-{% t "FAQ" as crumb %}{% t "Frequently asked questions" as ttl %}{% t "Quick answers about who we are, how we are funded, and how you can help." as ld %}
-{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
-<section class="section"><div class="wrap two">
-  <div data-reveal><span class="eyebrow">{% t "Still have a question?" %}</span><h2>{% t "We are happy to help" %}</h2><p class="lede" style="margin-top:16px">{% t "If your question is not answered here, send us a message and the right person will reply." %}</p>
-    <div class="info-cards" style="margin-top:24px">
-      {% if site.phone %}<div class="info"><span class="ic">{% icon 'phone' 22 %}</span><div><small>{% t "Phone" %}</small><a href="tel:{{ site.phone|cut:'-'|cut:' ' }}">{{ site.phone|ltext }}</a></div></div>{% endif %}
-      {% if site.email %}<div class="info"><span class="ic">{% icon 'mail' 22 %}</span><div><small>{% t "Email" %}</small><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></div>{% endif %}
-    </div>
-    <a class="btn btn--green" style="margin-top:20px" href="{% url 'core:contact' %}">{% t "Send a message" %} {% icon 'arrow' 18 %}</a>
-  </div>
-  <div>{% include "partials/faq_list.html" with open_first=True %}</div>
+{% t "Questions & answers" as ttl %}{% t "Simple answers about BBF, giving and transparency. Still unsure? Ask ALOK or call us." as ld %}
+{% include "partials/phead.html" with title=ttl lede=ld %}
+<section class="section" style="padding-top:32px"><div class="wrap narrow">
+  <div class="acc">{% for f in faqs %}<details {% if forloop.first %}open{% endif %}><summary>{{ f|tr:'question' }} {% icon 'plus' 18 %}</summary><div class="a">{{ f|tr:'answer'|markup }}</div></details>{% endfor %}</div>
+  <div class="hero__cta" style="margin-top:24px">{% if alok_on %}<button class="btn btn--line" type="button" data-alok>{% icon 'sparkle' 17 %} {% t "Ask ALOK" %}</button>{% endif %}<a class="btn btn--green" href="{% url 'engage:contact' %}">{% t "Contact us" %}</a></div>
 </div></section>
 {% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Email updates" %}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap narrow"><div class="panel center" style="padding:clamp(28px,5vw,56px)">
+  {% if done %}<span class="result__ic ok">{% icon 'check' 30 %}</span><h1 style="font-size:1.8rem;margin-top:14px">{% t "You are unsubscribed" %}</h1><p class="lede" style="margin:10px auto 0">{{ sub.email }} {% t "will not receive news emails any more. You can subscribe again any time." %}</p>
+  {% else %}<span class="result__ic">{% icon 'mail' 30 %}</span><h1 style="font-size:1.8rem;margin-top:14px">{% t "Stop email updates?" %}</h1><p class="lede" style="margin:10px auto 20px">{{ sub.email }}</p><form method="post">{% csrf_token %}<button class="btn btn--green">{% t "Yes, unsubscribe me" %}</button> <a class="btn btn--line" href="{% url 'core:home' %}">{% t "Keep my subscription" %}</a></form>{% endif %}
+</div></div></section>
+{% endblock %}

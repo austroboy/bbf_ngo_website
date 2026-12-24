@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Fundraisers" %}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{% t "Fundraisers" %}</span></nav>
+  <h1>{% t "Fundraisers anyone can start — verified by BBF" %}</h1>
+  <p class="lede">{% t "Help a neighbour's treatment, a child's schooling or a flood-hit family. BBF checks every fundraiser, receives the money and pays the beneficiary." %}</p>
+  <div style="margin-top:20px"><a class="btn btn--green btn--lg" href="{% url 'giving:start' %}">{% icon 'plus' 18 %} {% t "Start a fundraiser" %}</a></div>
+  <div class="tabs"><a class="tab {% if not cat %}on{% endif %}" href="?">{% t "All" %}</a>{% for k, v in categories %}<a class="tab {% if cat == k %}on{% endif %}" href="?category={{ k }}">{{ v|t }}</a>{% endfor %}</div>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap">
+  {% if page_obj.object_list %}<div class="grid g3">{% for c in page_obj %}{% include "partials/campaign_card.html" %}{% endfor %}</div>{% include "partials/pager.html" %}
+  {% else %}<div class="empty"><span class="ei">{% icon 'gift' 28 %}</span><h3>{% t "No live fundraisers yet" %}</h3><p>{% t "Be the first — start one for someone who needs help." %}</p><a class="btn btn--green" style="margin-top:12px" href="{% url 'giving:start' %}">{% t "Start a fundraiser" %}</a></div>{% endif %}
+</div></section>
+{% endblock %}

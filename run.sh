@@ -1,46 +1,25 @@
 #!/bin/bash
-# Bright Bangladesh Forum website — one-command setup and run (macOS / Linux)
+# Run BBF Connect on your Mac:   bash run.sh      → http://127.0.0.1:8000
 set -e
 cd "$(dirname "$0")"
-PORT="${PORT:-8000}"
-
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "Python 3 is not installed. Install it from https://www.python.org/downloads/ and run this again."
-  exit 1
-fi
-
-if [ ! -d ".venv" ]; then
-  echo "→ Creating virtual environment…"
+if [ ! -d .venv ]; then
+  echo "Creating Python environment (first time only)…"
   python3 -m venv .venv
 fi
 source .venv/bin/activate
-
-echo "→ Installing packages…"
-python -m pip install --upgrade pip --quiet
-python -m pip install -r requirements.txt --quiet
-
-echo "→ Preparing database…"
-python manage.py migrate --noinput
-
-echo "→ Loading content (English + বাংলা) and images…"
-python manage.py seed_bbf
-python manage.py optimize_images
-
-python manage.py shell -c "
+pip install -q -r requirements.txt
+python manage.py migrate --noinput -v0
+if [ ! -f data/.seeded_v4 ]; then
+  echo "Loading BBF content and photos (first time only, about a minute)…"
+  python manage.py seed_bbf || true
+  python manage.py shell -c "
 from django.contrib.auth import get_user_model
 U = get_user_model()
 if not U.objects.filter(username='admin').exists():
-    U.objects.create_superuser('admin', 'admin@brightbangladeshforum.org', 'bbf12345')
-    print('→ Dashboard account created: admin / bbf12345')
+    U.objects.create_superuser('admin', 'admin@example.com', 'admin12345')
 "
-
-echo ""
-echo "============================================================"
-echo "  Website   : http://127.0.0.1:${PORT}/"
-echo "  Dashboard : http://127.0.0.1:${PORT}/dashboard/"
-echo "  Login     : admin / bbf12345   (change it after first login)"
-echo "  Stop      : press Control + C"
-echo "============================================================"
-echo ""
-( sleep 2; command -v open >/dev/null && open "http://127.0.0.1:${PORT}/" ) &
-python manage.py runserver "127.0.0.1:${PORT}"
+  touch data/.seeded_v4
+  echo "Dashboard login →  admin / admin12345   (local only)"
+fi
+echo "Open http://127.0.0.1:8000   ·   Dashboard: http://127.0.0.1:8000/dashboard/"
+python manage.py runserver

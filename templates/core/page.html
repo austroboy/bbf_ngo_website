@@ -1,6 +1,9 @@
 {% extends "base.html" %}{% load bbf %}
-{% block title %}{{ page|tr:'title' }} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block title %}{{ page|tr:'title' }}{% endblock %}
 {% block content %}
-{% include "partials/banner.html" with title=page|tr:'title' lede=page|tr:'subtitle' bg=page.img_src %}
-<section class="section"><div class="wrap"><div class="panel" style="max-width:860px;margin:0 auto;padding:clamp(28px,5vw,60px)" data-reveal><div class="prose">{{ page|tr:'body'|markup }}</div></div></div></section>
+{% include "partials/phead.html" with title=page|tr:'title' lede=page|tr:'subtitle' %}
+<section class="section" style="padding-top:32px"><div class="wrap narrow">
+  {% if page.img_src %}<div class="hero-img">{% include "partials/img.html" with src=page.img_src alt="" %}</div>{% endif %}
+  <div class="panel" style="padding:clamp(22px,4vw,44px)"><div class="prose">{{ page|tr:'body'|markup }}</div></div>
+</div></section>
 {% endblock %}

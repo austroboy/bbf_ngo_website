@@ -1,0 +1,152 @@
+{% load static bbf %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %} — {% t "Presentation" %}</title>
+<link rel="icon" href="{% static 'img/favicon.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --g9:#0c3b2a; --g7:#146b48; --g1:#e7f3ec; --sun:#f2b33d; --ink:#1c2a24; --ink2:#4a5b54; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0c3b2a; font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif; }
+html[lang=bn] body { font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif; }
+.deck { position: relative; height: 100%; }
+.slide { position: absolute; inset: 0; display: grid; place-items: center; padding: 6vh 7vw; opacity: 0; visibility: hidden; transition: opacity .6s ease, transform .6s ease; transform: translateY(12px); background: radial-gradient(900px 500px at 90% 0%, rgba(242,179,61,.16), transparent 60%), #f7f8f4; color: var(--ink); }
+.slide.on { opacity: 1; visibility: visible; transform: none; }
+.slide.dark { background: radial-gradient(900px 500px at 90% 0%, rgba(242,179,61,.22), transparent 60%), linear-gradient(150deg, #0f4d36, #0c3b2a); color: #fff; }
+.in { width: min(1200px, 100%); }
+h1 { font-size: clamp(2.4rem, 5.6vw, 5rem); line-height: 1.05; margin: 0; letter-spacing: -.03em; }
+h2 { font-size: clamp(1.8rem, 3.8vw, 3.2rem); line-height: 1.1; margin: 0 0 3vh; letter-spacing: -.02em; }
+html[lang=bn] h1, html[lang=bn] h2 { letter-spacing: 0; line-height: 1.3; }
+p.lead { font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.5; color: var(--ink2); max-width: 46ch; margin: 2.5vh 0 0; }
+.dark p.lead { color: #cfe3d7; }
+.k { display: inline-block; font-weight: 700; font-size: clamp(.85rem, 1.1vw, 1.05rem); color: var(--g7); background: var(--g1); padding: 6px 14px; border-radius: 99px; margin-bottom: 2.5vh; }
+.dark .k { background: rgba(255,255,255,.1); color: var(--sun); }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; }
+.nums div { background: #fff; border-radius: 24px; padding: 3.2vh 2vw; box-shadow: 0 20px 50px -30px rgba(15,77,54,.4); }
+.nums b { display: block; font-size: clamp(2rem, 4.2vw, 4rem); color: #0f4d36; letter-spacing: -.03em; line-height: 1; }
+.nums span { display: block; font-size: clamp(.9rem, 1.2vw, 1.15rem); color: var(--ink2); margin-top: 1.4vh; line-height: 1.35; }
+.grid { display: grid; gap: 1.6vw; }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.card { background: #fff; border-radius: 22px; padding: 2.6vh 1.6vw; box-shadow: 0 16px 40px -28px rgba(15,77,54,.45); color: var(--ink); }
+.card b { display: block; font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.3; }
+.card small { display: block; color: var(--ink2); margin-top: 1vh; font-size: clamp(.8rem, 1vw, 1rem); line-height: 1.4; }
+.card .tag { display: inline-block; font-size: .8rem; font-weight: 700; color: #8a5a00; background: #fff4dc; padding: 3px 10px; border-radius: 99px; margin-bottom: 1vh; }
+.photo { border-radius: 28px; overflow: hidden; aspect-ratio: 4/3; background: var(--g1); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 4vw; align-items: center; }
+.bar { margin-top: 2.4vh; }
+.bar div { display: flex; justify-content: space-between; font-size: clamp(.95rem, 1.3vw, 1.25rem); margin-bottom: .8vh; }
+.bar i { display: block; height: 14px; border-radius: 99px; background: #e7f3ec; overflow: hidden; }
+.bar i span { display: block; height: 100%; background: linear-gradient(90deg, #2e9c6b, #146b48); border-radius: inherit; }
+.ticks { list-style: none; padding: 0; margin: 3vh 0 0; display: grid; gap: 1.6vh; font-size: clamp(1rem, 1.5vw, 1.4rem); }
+.ticks li::before { content: "✓"; display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--sun); color: #3a2800; font-weight: 800; margin-right: .6em; font-size: .8em; }
+.logos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2vw; margin-top: 4vh; }
+.logos div { background: #fff; border-radius: 16px; height: 11vh; display: grid; place-items: center; padding: 1.4vh 1vw; }
+.logos img { max-height: 7vh; max-width: 100%; object-fit: contain; }
+.logos span { font-size: .8rem; font-weight: 700; color: var(--ink2); text-align: center; }
+.brand { display: flex; gap: 1.4vw; align-items: center; margin-bottom: 4vh; }
+.brand img { width: clamp(64px, 7vw, 110px); background: #fff; border-radius: 50%; padding: 8px; }
+.brand b { font-size: clamp(1.1rem, 1.8vw, 1.7rem); display: block; }
+.brand small { font-size: clamp(.9rem, 1.3vw, 1.2rem); color: var(--sun); font-family: "Hind Siliguri", sans-serif; }
+.cta { display: inline-flex; gap: 10px; align-items: center; margin-top: 4vh; background: var(--sun); color: #3a2800; font-weight: 800; padding: 16px 30px; border-radius: 99px; text-decoration: none; font-size: clamp(1rem, 1.4vw, 1.3rem); }
+.controls { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10; display: flex; gap: 8px; align-items: center; background: rgba(12,59,42,.85); backdrop-filter: blur(8px); padding: 8px 10px; border-radius: 99px; color: #fff; }
+.controls button, .controls a { border: 0; background: rgba(255,255,255,.12); color: #fff; height: 38px; min-width: 38px; padding: 0 12px; border-radius: 99px; cursor: pointer; font: 700 .85rem inherit; font-family: inherit; text-decoration: none; display: grid; place-items: center; }
+.controls button:hover, .controls a:hover { background: var(--sun); color: #3a2800; }
+.dots { display: flex; gap: 5px; padding: 0 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); cursor: pointer; }
+.dots i.on { background: var(--sun); width: 22px; border-radius: 8px; }
+@media (max-width: 800px) { .nums, .g4, .g3, .split, .logos { grid-template-columns: 1fr 1fr; } .slide { overflow-y: auto; place-items: start; } .photo { display: none; } }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <section class="slide dark on"><div class="in">
+    <div class="brand"><img src="{% static 'img/emblem.png' %}" alt=""><div><b>{{ site.name }}</b><small>{{ site.name_bn }}</small></div></div>
+    <h1>{{ site|tr:'hero_title' }}</h1>
+    <p class="lead">{{ site|tr:'tagline' }}</p>
+  </div></section>
+
+  <section class="slide"><div class="in split">
+    <div><span class="k">{% t "Who we are" %}</span><h2>{% t "A local organisation, built by Chattogram's own social workers" %}</h2><p class="lead">{{ site|tr:'about' }}</p>
+      <ul class="ticks">{% for r in registrations %}<li>{{ r|tr:'authority' }} — {{ r.number|ltext }}</li>{% endfor %}</ul></div>
+    <div class="photo">{% if photos.0 %}<img src="{{ photos.0 }}" alt="">{% endif %}</div>
+  </div></section>
+
+  <section class="slide"><div class="in">
+    <span class="k">{% t "Impact at a glance" %}</span><h2>{% t "The change, counted carefully" %}</h2>
+    <div class="nums">
+      <div><b>{{ nums.reach|num }}</b><span>{% t "people reached by our projects" %}</span></div>
+      <div><b>{{ nums.projects|num }}</b><span>{% t "projects delivered and running" %}</span></div>
+      <div><b>{{ nums.partners|num }}</b><span>{% t "donors and partners" %}</span></div>
+      <div><b>{{ nums.years|num }}</b><span>{% t "years in Chattogram's communities" %}</span></div>
+    </div>
+  </div></section>
+
+  <section class="slide"><div class="in">
+    <span class="k">{% t "Programs" %}</span><h2>{% t "Where we focus" %}</h2>
+    <div class="grid g4">{% for p in programs %}<div class="card">{% if p.status != 'active' %}<span class="tag">{{ p|choice:'status' }}</span>{% endif %}<b>{{ p|tr:'title' }}</b><small>{{ p|tr:'summary'|truncatewords:14 }}</small></div>{% endfor %}</div>
+  </div></section>
+
+  <section class="slide"><div class="in split">
+    <div><span class="k">{% t "Who we reach" %}</span><h2>{% t "Women, children, youth and persons with disabilities" %}</h2>
+      {% for g in groups %}<div class="bar"><div><b>{{ g.label|t }}</b><span>{{ g.total|num }}</span></div><i><span style="width:{{ g.pct }}%"></span></i></div>{% endfor %}</div>
+    <div class="photo">{% if photos.2 %}<img src="{{ photos.2 }}" alt="">{% endif %}</div>
+  </div></section>
+
+  <section class="slide"><div class="in">
+    <span class="k">{% t "Working right now" %}</span><h2>{% t "Ongoing projects" %}</h2>
+    <div class="grid g4">{% for p in featured %}<div class="card" style="padding:0;overflow:hidden"><div style="aspect-ratio:16/10;background:#e7f3ec">{% if p.img_src %}<img src="{{ p.img_src }}" alt="" style="width:100%;height:100%;object-fit:cover">{% endif %}</div><div style="padding:2vh 1.4vw"><b>{{ p|tr:'title'|truncatechars:70 }}</b><small>{{ p|tr:'funder'|truncatechars:60 }}</small></div></div>{% endfor %}</div>
+  </div></section>
+
+  <section class="slide"><div class="in split">
+    <div><span class="k">{% t "Transparency" %}</span><h2>{% t "Your money, your impact, your right to know." %}</h2>
+      <ul class="ticks"><li>{% t "Every gift gets a Donation ID you can track" %}</li><li>{% t "Project spending published step by step" %}</li><li>{% t "Annual accounts audited by an independent auditor" %}</li><li>{% t "Safe, confidential complaints channel" %}</li></ul></div>
+    <div class="nums" style="grid-template-columns:1fr 1fr"><div><b>৳{{ totals.total|num }}</b><span>{% t "received online" %}</span></div><div><b>{{ totals.count|num }}</b><span>{% t "online gifts" %}</span></div>{% if fy %}<div><b>৳{{ fy.income|num }}</b><span>{% t "income" %} {{ fy.label|ltext }}</span></div><div><b>{{ fy.program_pct|num }}%</b><span>{% t "spent on programs" %}</span></div>{% endif %}</div>
+  </div></section>
+
+  {% if proposed %}<section class="slide"><div class="in">
+    <span class="k">{% t "Seeking support" %}</span><h2>{% t "What we want to do next" %}</h2>
+    <div class="grid g3">{% for p in proposed %}<div class="card"><span class="tag">{{ p|choice:'status' }}</span><b>{{ p|tr:'title' }}</b><small>{{ p|tr:'summary'|truncatewords:22 }}</small>{% if p.budget %}<small style="margin-top:1.5vh;font-weight:800;color:#0f4d36;font-size:1.2rem">৳{{ p.budget|num }}{% if p.budget_is_indicative %}*{% endif %}</small>{% endif %}</div>{% endfor %}</div>
+  </div></section>{% endif %}
+
+  {% if partners %}<section class="slide"><div class="in">
+    <span class="k">{% t "Donors & partners" %}</span><h2>{% t "Trusted by institutions at home and abroad" %}</h2>
+    <div class="logos">{% for pt in partners %}<div>{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt.name }}">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</div>{% endfor %}</div>
+  </div></section>{% endif %}
+
+  <section class="slide dark"><div class="in">
+    <span class="k">{% t "Thank you" %}</span>
+    <h1>{% t "Help a community claim what is already theirs." %}</h1>
+    <p class="lead">{{ site.email }} · {{ site.phone|ltext }}<br>{{ request.get_host }}</p>
+    <a class="cta" href="{% url 'giving:donate' %}">{% t "Donate now" %} →</a>
+  </div></section>
+</div>
+<div class="controls">
+  <a href="{% url 'core:home' %}" title="{% t 'Back to website' %}">✕</a>
+  <button type="button" data-go="-1" aria-label="{% t 'Previous' %}">‹</button>
+  <span class="dots" id="dots"></span>
+  <button type="button" data-go="1" aria-label="{% t 'Next' %}">›</button>
+  <button type="button" id="auto">▶ {% t "Auto" %}</button>
+  <button type="button" id="fs">⛶</button>
+  <a href="{% url 'core:set_language' 'en' %}?next={% url 'core:present' %}">EN</a><a href="{% url 'core:set_language' 'bn' %}?next={% url 'core:present' %}">বাং</a>
+</div>
+<script>
+(function () {
+  const s = [...document.querySelectorAll(".slide")], dots = document.getElementById("dots");
+  let i = 0, timer = null;
+  s.forEach((_, n) => { const d = document.createElement("i"); d.onclick = () => go(n - i); dots.appendChild(d); });
+  const show = () => { s.forEach((x, n) => x.classList.toggle("on", n === i)); [...dots.children].forEach((d, n) => d.classList.toggle("on", n === i)); };
+  const go = d => { i = Math.max(0, Math.min(s.length - 1, i + d)); show(); };
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+  document.addEventListener("keydown", e => { if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); } if (["ArrowLeft", "PageUp"].includes(e.key)) go(-1); if (e.key === "f") document.getElementById("fs").click(); });
+  let x0 = null; document.addEventListener("touchstart", e => x0 = e.touches[0].clientX); document.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); x0 = null; });
+  document.getElementById("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  const auto = document.getElementById("auto");
+  auto.onclick = () => { if (timer) { clearInterval(timer); timer = null; auto.style.background = ""; } else { timer = setInterval(() => { i = (i + 1) % s.length; show(); }, 7000); auto.style.background = "#f2b33d"; } };
+  show();
+})();
+</script>
+</body>
+</html>

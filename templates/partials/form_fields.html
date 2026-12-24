@@ -1,3 +1,0 @@
-{% load bbf %}{% if form.non_field_errors %}<div class="field"><div class="err">{{ form.non_field_errors|join:" " }}</div></div>{% endif %}
-{% for f in form.hidden_fields %}{{ f }}{% endfor %}
-{% for f in form.visible_fields %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label|t }}{% if not f.field.required %} <span class="opt">({% t "optional" %})</span>{% endif %}</label>{{ f }}{% if f.errors %}<div class="err">{{ f.errors|join:" " }}</div>{% endif %}</div>{% endfor %}

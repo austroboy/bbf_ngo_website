@@ -1,0 +1,7 @@
+{% extends "engage/_form_page.html" %}{% load bbf %}
+{% block title %}{% t "Apply" %}{% endblock %}
+{% block crumbs %}{% icon 'chevron-r' 14 %}<a href="{% url 'core:careers' %}">{% t "Careers" %}</a>{% endblock %}
+{% block crumb %}{% t "Apply" %}{% endblock %}
+{% block ptitle %}{% if opp %}{{ opp|tr:'title' }}{% else %}{% t "Submit your CV" %}{% endif %}{% endblock %}
+{% block plede %}{% t "Upload your CV as PDF or Word (max 10 MB). We contact shortlisted candidates only." %}{% endblock %}
+{% block btn %}{% t "Send application" %}{% endblock %}

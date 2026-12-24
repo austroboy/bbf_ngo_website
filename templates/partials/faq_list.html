@@ -1,1 +1,0 @@
-{% load bbf %}<div class="faqs">{% for f in faqs %}<details class="faq" data-reveal {% if forloop.first and open_first %}open{% endif %}><summary><span>{{ f|tr:'question' }}</span><span class="faq__ic">{% icon 'plus' 18 %}</span></summary><div class="faq__a">{{ f|tr:'answer'|markup }}</div></details>{% endfor %}</div>

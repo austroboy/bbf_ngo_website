@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load bbf %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% block crumbs %}{% endblock %}{% icon 'chevron-r' 14 %}<span>{% block crumb %}{% endblock %}</span></nav>
+  <h1>{% block ptitle %}{% endblock %}</h1>
+  <p class="lede">{% block plede %}{% endblock %}</p>
+</div></header>
+<section class="section" style="padding-top:32px"><div class="wrap detail">
+  <form class="panel" method="post" enctype="multipart/form-data" novalidate style="padding:clamp(20px,3.4vw,36px)">{% csrf_token %}
+    {% block intro %}{% endblock %}
+    <div class="fgrid">{% include "partials/fields.html" %}</div>
+    <button class="btn btn--green btn--lg" style="margin-top:16px">{% icon 'send' 18 %} {% block btn %}{% t "Send" %}{% endblock %}</button>
+    {% block after %}{% endblock %}
+  </form>
+  {% block side %}<aside class="sticky"><div class="panel panel--tint"><span class="prog__ic t-green">{% icon 'shield' 22 %}</span><h3 style="margin-top:10px">{% t "Your information is safe" %}</h3><p class="small muted" style="margin-top:6px">{% t "We only use it to respond to you. We never sell or share it." %}</p><p class="small" style="margin-top:12px">{% t "Need help filling this in? Call us:" %} <a href="tel:{{ site.phone }}"><b>{{ site.phone|ltext }}</b></a></p></div></aside>{% endblock %}
+</div></section>
+{% endblock %}

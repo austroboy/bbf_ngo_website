@@ -1,0 +1,13 @@
+{% load bbf %}<a class="card" href="{{ c.get_absolute_url }}">
+  <div class="card__media">{% include "partials/img.html" with src=c.img_src alt=c.title %}
+    <div class="badges"><span class="badge">{{ c|choice:'category' }}</span>{% if c.is_bbf %}<span class="badge badge--live">BBF</span>{% else %}<span class="badge">{% icon 'verified' 13 %} {% t "Verified" %}</span>{% endif %}</div>
+  </div>
+  <div class="card__body">
+    <h3>{{ c|tr:'title' }}</h3>
+    <p>{{ c|tr:'story'|truncatewords:22 }}</p>
+    <div style="margin-top:auto">
+      <div class="progress"><span data-p="{{ c.percent }}"></span></div>
+      <div class="raise"><span><b>৳{{ c.raised|num }}</b> {% t "of" %} ৳{{ c.goal|num }}</span><span>{{ c.supporters|num }} {% t "supporters" %}</span></div>
+    </div>
+  </div>
+</a>

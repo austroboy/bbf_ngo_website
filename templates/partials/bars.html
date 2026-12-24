@@ -1,1 +1,0 @@
-{% load bbf %}<div class="bars">{% for r in theme_reach %}<div class="bar" data-reveal style="--d:{{ forloop.counter0 }}00ms"><div class="bar__top"><b>{{ r.label|t }}</b><span>{{ r.total|num }} {% t "people" %} · {{ r.n|num }} {% t "projects" %}</span></div><div class="bar__track"><span style="--w:{{ r.pct }}%"></span></div></div>{% endfor %}</div>

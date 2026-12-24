@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ o|tr:'title' }}{% endblock %}
+{% block content %}
+{% url 'core:careers' as pu %}{% t "Careers" as pl %}
+{% include "partials/phead.html" with title=o|tr:'title' lede=o|tr:'summary' parent_url=pu parent_label=pl %}
+<section class="section" style="padding-top:32px"><div class="wrap detail">
+  <div class="panel"><div class="prose">{{ o|tr:'body'|markup }}</div></div>
+  <aside class="sticky"><div class="panel">
+    <div class="facts">
+      <div class="fact"><span class="fi">{% icon 'briefcase' 17 %}</span><div><small>{% t "Type" %}</small><b>{{ o|choice:'kind' }}</b></div></div>
+      <div class="fact"><span class="fi">{% icon 'calendar' 17 %}</span><div><small>{% t "Deadline" %}</small><b>{% if o.deadline %}{{ o.deadline|ld:"j F Y" }}{% else %}{% t "Open" %}{% endif %}</b></div></div>
+      <div class="fact"><span class="fi">{% icon 'pin' 17 %}</span><div><small>{% t "Location" %}</small><b>{{ o.location }}</b></div></div>
+    </div>
+    {% if o.attachment %}<a class="btn btn--line btn--block" style="margin-top:12px" href="{{ o.attachment.url }}" download>{% icon 'download' 17 %} {% t "Download details" %}</a>{% endif %}
+    {% if o.is_open and o.accept_online %}<a class="btn btn--green btn--block" style="margin-top:10px" href="{% url 'engage:apply' o.slug %}">{% icon 'file' 17 %} {% t "Apply online" %}</a>{% elif not o.is_open %}<p class="note" style="margin-top:12px">{% t "This opportunity is closed." %}</p>{% endif %}
+  </div></aside>
+</div></section>
+{% endblock %}

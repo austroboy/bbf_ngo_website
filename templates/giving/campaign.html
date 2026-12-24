@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ c|tr:'title' }}{% endblock %}
+{% block description %}{{ c|tr:'story'|truncatechars:160 }}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<a href="{% url 'giving:campaigns' %}">{% t "Fundraisers" %}</a>{% icon 'chevron-r' 14 %}<span>{{ c|choice:'category' }}</span></nav>
+  {% if c.status == 'pending' %}<div class="note" style="margin-bottom:14px">{% icon 'clock' 18 %}<span>{% t "This fundraiser is waiting for BBF verification. Only you can see this page for now." %}</span></div>{% endif %}
+  <h1>{{ c|tr:'title' }}</h1>
+  <p class="lede">{% t "For" %} {{ c.beneficiary }} · {% t "organised by" %} {{ c.organizer_name }}</p>
+</div></header>
+<section class="section" style="padding-top:32px"><div class="wrap detail">
+  <div>
+    {% if c.img_src %}<div class="hero-img">{% include "partials/img.html" with src=c.img_src alt=c.title %}</div>{% endif %}
+    <div class="prose">{{ c|tr:'story'|markup }}</div>
+    {% if c.verification_note and c.status != 'pending' %}<div class="note note--green" style="margin-top:24px">{% icon 'verified' 18 %}<span><b>{% t "Verified by BBF" %}:</b> {{ c|tr:'verification_note' }}</span></div>{% endif %}
+    {% if recent %}<h3 style="margin:32px 0 12px">{% t "Recent supporters" %}</h3><div class="grid" style="gap:8px">{% for d in recent %}<div class="panel" style="padding:12px 16px;display:flex;justify-content:space-between"><span>{% if d.is_anonymous %}{% t "Anonymous" %}{% else %}{{ d.name }}{% endif %}{% if d.message %}<br><small class="muted">“{{ d.message|truncatechars:80 }}”</small>{% endif %}</span><b style="color:var(--g7)">৳{{ d.amount|num }}</b></div>{% endfor %}</div>{% endif %}
+  </div>
+  <aside class="sticky">
+    <div class="sum panel" style="box-shadow:var(--sh2)">
+      <b style="font-size:2rem;color:var(--g8)">৳{{ c.raised|num }}</b> <span class="muted">{% t "raised of" %} ৳{{ c.goal|num }}</span>
+      <div class="progress" style="margin:12px 0"><span data-p="{{ c.percent }}"></span></div>
+      <div class="raise"><span>{{ c.supporters|num }} {% t "supporters" %}</span>{% if c.days_left is not None %}<span>{{ c.days_left|num }} {% t "days left" %}</span>{% endif %}</div>
+      {% if c.is_open %}
+      <form action="{% url 'giving:donate' %}" method="get" data-quick style="margin-top:16px">
+        <input type="hidden" name="campaign" value="{{ c.pk }}"><input type="hidden" name="amount" value="1000">
+        <div class="amounts" style="grid-template-columns:1fr 1fr">{% for v in amounts %}<button class="amt {% if v == 1000 %}on{% endif %}" type="button" data-v="{{ v }}">৳{{ v|num }}</button>{% endfor %}</div>
+        <button class="btn btn--sun btn--block btn--lg" style="margin-top:12px">{% icon 'heart' 18 %} {% t "Donate to this fundraiser" %}</button>
+      </form>
+      {% else %}<p class="note" style="margin-top:14px">{% t "This fundraiser is not taking donations now." %}</p>{% endif %}
+      <button class="btn btn--line btn--block" style="margin-top:10px" type="button" data-copy="{{ request.build_absolute_uri }}">{% icon 'copy' 17 %} {% t "Copy link to share" %}</button>
+      <ul class="ticks small" style="margin-top:16px"><li>{% t "Money goes to BBF's account, not to a person" %}</li><li>{% t "BBF pays the beneficiary after checking" %}</li><li>{% t "Every gift gets a Donation ID" %}</li></ul>
+    </div>
+  </aside>
+</div></section>
+{% if others %}<section class="section section--white"><div class="wrap"><div class="head"><div><h2>{% t "Other fundraisers" %}</h2></div></div><div class="grid g3">{% for c in others %}{% include "partials/campaign_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

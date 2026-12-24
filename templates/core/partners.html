@@ -1,19 +1,47 @@
 {% extends "base.html" %}{% load bbf %}
-{% block title %}{% t "Donors & partners" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block title %}{% t "Partner with us" %}{% endblock %}
 {% block content %}
-{% t "Donors & partners" as crumb %}{% t "The institutions that make our work possible" as ttl %}{% t "Government departments, UN agencies, international NGOs and foundations have funded and partnered with BBF." as ld %}
-{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
-<section class="section"><div class="wrap">
-  {% for label, items in groups %}
-  <div style="{% if not forloop.first %}margin-top:64px{% endif %}">
-    <div class="head" data-reveal><div><span class="eyebrow">{{ label|t }}</span><h2 style="font-size:clamp(26px,3vw,36px)">{{ items|length|num }} {% if label == 'Donor' %}{% t "donors" %}{% elif label == 'Partner' %}{% t "implementing partners" %}{% else %}{% t "networks and alliances" %}{% endif %}</h2></div></div>
-    <div class="pcards">{% for pt in items %}<a class="pcard" data-reveal {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %}><span class="pcard__logo">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="" loading="lazy">{% else %}{% icon 'handshake' 28 %}{% endif %}</span><b>{{ pt|tr:'name' }}</b>{% if pt.website %}<small>{% icon 'external' 13 %} {% t "Website" %}</small>{% endif %}</a>{% endfor %}</div>
+{% t "Partner with us" as crumb %}{% t "Partner with a local organisation that delivers — and reports" as ttl %}{% t "For development partners, UN agencies, foundations, companies, universities and local NGOs." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+<section class="section" style="padding-top:36px"><div class="wrap">
+  <div class="nums">
+    <div class="num"><b>{{ nums.years|num }}</b><span>{% t "years of field work" %}</span></div>
+    <div class="num"><b>{{ nums.projects|num }}</b><span>{% t "projects delivered and running" %}</span></div>
+    <div class="num"><b>{{ nums.partners|num }}</b><span>{% t "donors and partners" %}</span></div>
+    <div class="num"><b>{{ nums.reach|num }}</b><span>{% t "people reached" %}</span></div>
   </div>
-  {% endfor %}
 </div></section>
-<section class="section section--white" style="padding-top:0;background:transparent"><div class="wrap"><div class="cta" data-reveal>
-  {% include "partials/img.html" with src=bg alt="" %}
-  <div><span class="eyebrow eyebrow--light">{% t "Partner with us" %}</span><h2>{% t "Bring your resources where they reach furthest" %}</h2><p>{% t "We co-design programs with donors and partners, report transparently and stay in the community long after a project ends." %}</p><a class="btn btn--gold" href="{% url 'core:contact' %}">{% t "Talk to us" %} {% icon 'arrow' 18 %}</a></div>
-  <div class="ways"><div class="way"><span class="ic">{% icon 'shield' 22 %}</span><div><b>{% t "Registered and audited" %}</b><small>{% t "NGO Affairs Bureau No. 1829" %}</small></div></div><div class="way"><span class="ic">{% icon 'users' 22 %}</span><div><b>{% t "Community-rooted" %}</b><small>{% t "1,000+ community volunteers" %}</small></div></div><div class="way"><span class="ic">{% icon 'chart' 22 %}</span><div><b>{% t "Proven delivery" %}</b><small>{% t "Projects since 2003" %}</small></div></div></div>
-</div></div></section>
+<section class="section section--white"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'handshake' 16 %} {% t "Ways to partner" %}</span><h2>{% t "Choose how you want to work with us" %}</h2></div></div>
+  <div class="grid g3">
+    <div class="panel"><span class="prog__ic t-green">{% icon 'globe' 24 %}</span><h3 style="margin-top:12px">{% t "International development partners" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Co-design and implement programs with full monitoring, evaluation and reporting." %}</p></div>
+    <div class="panel"><span class="prog__ic t-sky">{% icon 'shield' 24 %}</span><h3 style="margin-top:12px">{% t "UN agencies & INGOs" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "A registered local partner with field staff and community groups in place." %}</p></div>
+    <div class="panel"><span class="prog__ic t-sun">{% icon 'star' 24 %}</span><h3 style="margin-top:12px">{% t "Foundations & philanthropy" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Fund a proposed project, or a program over several years." %}</p></div>
+    <div class="panel"><span class="prog__ic t-coral">{% icon 'briefcase' 24 %}</span><h3 style="margin-top:12px">{% t "Corporate CSR" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Sponsor a project, employee volunteering, or in-kind support." %}</p></div>
+    <div class="panel"><span class="prog__ic t-lilac">{% icon 'flag' 24 %}</span><h3 style="margin-top:12px">{% t "Government collaboration" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Deliver public services and awareness at ward level." %}</p></div>
+    <div class="panel"><span class="prog__ic t-teal">{% icon 'book' 24 %}</span><h3 style="margin-top:12px">{% t "Academic & research" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Joint studies, field placements and evaluations." %}</p></div>
+  </div>
+  <div class="hero__cta" style="margin-top:26px;justify-content:center">
+    <a class="btn btn--green btn--lg" href="{% url 'engage:contact' %}?type=partnership">{% icon 'handshake' 18 %} {% t "Become our development partner" %}</a>
+    <a class="btn btn--line btn--lg" href="{% url 'engage:contact' %}?type=proposal">{% icon 'file' 18 %} {% t "Submit a project proposal" %}</a>
+    <a class="btn btn--line btn--lg" href="{% url 'engage:contact' %}?type=csr">{% icon 'briefcase' 18 %} {% t "CSR & sponsorship" %}</a>
+  </div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'shield' 16 %} {% t "Due diligence" %}</span><h2>{% t "Everything you need to check us" %}</h2></div><a class="btn btn--line" href="{% url 'core:transparency' %}#documents">{% icon 'book' 17 %} {% t "Open the document room" %}</a></div>
+  <div class="grid g4">
+    <a class="prog" href="{% url 'core:about' %}#legal"><span class="prog__ic t-green">{% icon 'verified' 22 %}</span><h4>{% t "Registration" %}</h4><p class="small">{% for r in registrations %}{{ r.number|ltext }}{% if not forloop.last %} · {% endif %}{% endfor %}</p></a>
+    <a class="prog" href="{% url 'core:about' %}#governance"><span class="prog__ic t-sky">{% icon 'users' 22 %}</span><h4>{% t "Governance & leadership" %}</h4><p class="small">{% t "Executive Council and management" %}</p></a>
+    <a class="prog" href="{% url 'core:transparency' %}"><span class="prog__ic t-sun">{% icon 'chart' 22 %}</span><h4>{% t "Finance & audits" %}</h4><p class="small">{% t "Annual summaries and audit reports" %}</p></a>
+    <a class="prog" href="{% url 'core:impact' %}"><span class="prog__ic t-coral">{% icon 'target' 22 %}</span><h4>{% t "Impact & results" %}</h4><p class="small">{% t "Reach by program and group" %}</p></a>
+  </div>
+</div></section>
+{% if proposed %}<section class="section section--white"><div class="wrap">
+  <div class="head"><div><span class="kicker" style="background:var(--sun1);color:#8a5a00">{% icon 'sparkle' 16 %} {% t "Funding opportunities" %}</span><h2>{% t "Projects ready for a partner" %}</h2></div></div>
+  <div class="grid g3">{% for p in proposed %}{% include "partials/project_card.html" %}{% endfor %}</div>
+</div></section>{% endif %}
+<section class="section"><div class="wrap">
+  <div class="head head--c"><div><span class="kicker">{% icon 'handshake' 16 %} {% t "Past & present partners" %}</span><h2>{{ total|num }} {% t "institutions have worked with BBF" %}</h2></div></div>
+  {% for label, items in groups %}<h3 style="margin:22px 0 12px">{{ label|t }}</h3><div class="logos">{% for pt in items %}<a class="logo" {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %} title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt.name }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</a>{% endfor %}</div>{% endfor %}
+</div></section>
 {% endblock %}

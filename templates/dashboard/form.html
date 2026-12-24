@@ -10,6 +10,8 @@
 <div class="form-layout">
   <div class="card"><div class="card__body">
     {% if form.non_field_errors %}<p class="f err">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    {% if readonly %}<dl class="ro">{% for label, value in readonly %}<div><dt>{{ label|capfirst }}</dt><dd>{% if value|is_date %}{{ value|date:"j M Y, g:i a" }}{% elif value|is_bool %}{% if value %}Yes{% else %}No{% endif %}{% else %}{{ value|default:"—"|linebreaksbr }}{% endif %}</dd></div>{% endfor %}</dl>{% endif %}
+    {% if env %}<div class="envnote">Server .env values override these boxes: {% for k, v in env.items %}{{ k }}: <b>{% if v %}yes{% else %}no{% endif %}</b>{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
     {% if has_bn %}<div class="lang-note">{% icon 'globe' 18 %} Yellow boxes are the Bangla (বাংলা) version. Leave one empty and the site shows the English text there.</div>{% endif %}
     {% if form.errors %}<p class="f err" style="margin-top:0">Some fields need attention — they are marked below.</p>{% endif %}
     <div class="fields">
@@ -42,13 +44,20 @@
       <button class="btn btn--ghost" type="submit" name="save_continue" style="justify-content:center">Save and keep editing</button>
       {% if section.can_add %}<button class="btn btn--ghost" type="submit" name="save_add" style="justify-content:center">Save and add another</button>{% endif %}
       {% endif %}
-      {% if obj and not section.singleton %}<a class="btn btn--text" href="{% url 'dashboard:delete' section.key obj.pk %}" style="justify-content:center;color:var(--ember)">{% icon 'trash' 15 %} Delete</a>{% endif %}
+      {% if obj and section.can_delete %}<a class="btn btn--text" href="{% url 'dashboard:delete' section.key obj.pk %}" style="justify-content:center;color:var(--ember)">{% icon 'trash' 15 %} Delete</a>{% endif %}
     </div></div>
+    {% if section.key == 'posts' and obj and obj.is_published and can_publish %}<div class="card"><div class="card__body" style="font-size:14px"><b>Email to subscribers</b><p class="muted" style="margin:6px 0 10px">{% if obj.emailed_at %}Sent to {{ obj.emailed_count }} subscriber(s) on {{ obj.emailed_at|date:"j M Y, g:i a" }}.{% else %}Not emailed yet.{% endif %}</p><button class="btn btn--ghost btn--sm" form="resend" type="submit" data-confirm="Email this post to all subscribers now?">{% icon 'mail' 15 %} {% if obj.emailed_at %}Send again{% else %}Send now{% endif %}</button></div></div>{% endif %}
+    {% if section.key == 'integrations' %}<div class="card"><div class="card__body" style="display:grid;gap:8px;font-size:14px"><b>Test connections</b>
+      <form method="post" action="{% url 'dashboard:test' 'email' %}" style="display:flex;gap:6px">{% csrf_token %}<input type="email" name="to" value="{{ request.user.email }}" placeholder="you@example.com" style="flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px"><button class="btn btn--ghost btn--sm">Email</button></form>
+      <form method="post" action="{% url 'dashboard:test' 'alok' %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" style="width:100%;justify-content:center">{% icon 'sparkle' 15 %} Test ALOK / Gemini</button></form>
+      <form method="post" action="{% url 'dashboard:test' 'payment' %}">{% csrf_token %}<button class="btn btn--ghost btn--sm" style="width:100%;justify-content:center">{% icon 'card' 15 %} Check SSLCommerz</button></form>
+    </div></div>{% endif %}
     {% if section.photos and not obj %}<div class="card"><div class="card__body muted" style="font-size:14px">Save first — then you can upload many photos at once.</div></div>{% endif %}
   </aside>
 </div>
 </form>
 
+{% if section.key == 'posts' and obj %}<form id="resend" method="post" action="{% url 'dashboard:resend_post' obj.pk %}">{% csrf_token %}</form>{% endif %}
 {% if photos is not None %}
 <div class="card" id="photos" style="margin-top:22px">
   <div class="card__head"><h3>Photos ({{ photos|length }})</h3></div>

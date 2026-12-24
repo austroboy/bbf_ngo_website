@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ a|tr:'title' }}{% endblock %}
+{% block content %}
+{% url 'core:gallery' as pu %}{% t "Photos & videos" as pl %}
+{% include "partials/phead.html" with title=a|tr:'title' lede=a|tr:'description' parent_url=pu parent_label=pl %}
+<section class="section" style="padding-top:32px"><div class="wrap"><div class="masonry">{% for ph in photos %}<a href="{{ ph.img_src }}" data-lightbox><img src="{{ ph.img_src }}" alt="{{ ph|tr:'caption' }}" loading="lazy"></a>{% endfor %}</div></div></section>
+{% endblock %}

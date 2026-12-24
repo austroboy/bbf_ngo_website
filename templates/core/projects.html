@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Projects" %}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{% t "Projects" %}</span></nav>
+  <h1>{% t "What we have done, what we are doing, and what comes next" %}</h1>
+  <p class="lede">{% t "Every project shows its donor, place, people reached and — where available — budget and spending." %}</p>
+  <div class="tabs">
+    <a class="tab {% if not status %}on{% endif %}" href="?{% if prog %}program={{ prog }}{% endif %}">{% t "All" %}</a>
+    {% for k, v in "ongoing:Ongoing|completed:Completed|proposed:Seeking funding"|pairs %}<a class="tab {% if status == k %}on{% endif %}" href="?status={{ k }}{% if prog %}&program={{ prog }}{% endif %}">{{ v|t }} <span class="n">{% if k == 'ongoing' %}{{ counts.ongoing|num }}{% elif k == 'completed' %}{{ counts.completed|num }}{% else %}{{ counts.proposed|num }}{% endif %}</span></a>{% endfor %}
+  </div>
+  <div class="tabs" style="margin-top:10px">{% for p in programs %}<a class="tab {% if prog == p.slug %}on{% endif %}" style="font-size:.85rem;padding:6px 12px" href="?{% if status %}status={{ status }}&{% endif %}program={{ p.slug }}">{% icon p.icon 14 %} {{ p|tr:'title' }}</a>{% endfor %}</div>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap">
+  {% if items %}<div class="grid g3">{% for p in items %}{% include "partials/project_card.html" %}{% endfor %}</div>
+  {% else %}<div class="empty"><span class="ei">{% icon 'folder' 28 %}</span><h3>{% t "No projects match this filter" %}</h3><a href="?">{% t "Show all projects" %}</a></div>{% endif %}
+</div></section>
+{% endblock %}

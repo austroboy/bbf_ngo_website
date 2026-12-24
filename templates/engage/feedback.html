@@ -1,0 +1,5 @@
+{% extends "engage/_form_page.html" %}{% load bbf %}
+{% block title %}{% t "Feedback & complaints" %}{% endblock %}
+{% block crumb %}{% t "Feedback & complaints" %}{% endblock %}{% block ptitle %}{% t "Feedback & complaints" %}{% endblock %}{% block plede %}{% t "Tell us what went well or what went wrong. You can stay anonymous. You get a reference number to check the status." %}{% endblock %}{% block btn %}{% t "Submit feedback" %}{% endblock %}
+{% block intro %}<p class="note" style="margin-bottom:16px">{% icon 'shield' 16 %} {% t "Safeguarding or fraud concerns go directly to our senior safeguarding focal person, and are kept confidential." %}</p>{% endblock %}
+{% block after %}<p class="small muted" style="margin-top:16px">{% t "Already have a reference number?" %} <a href="{% url 'engage:feedback_status' %}">{% t "Check status" %}</a></p>{% endblock %}

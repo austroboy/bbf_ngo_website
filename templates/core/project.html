@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ p|tr:'title' }}{% endblock %}
+{% block description %}{{ p|tr:'summary'|truncatechars:160 }}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<a href="{% url 'core:projects' %}">{% t "Projects" %}</a>{% icon 'chevron-r' 14 %}<span>{{ p.short_name|default:p.title|truncatechars:30 }}</span></nav>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="badge {% if p.status == 'ongoing' %}badge--live{% elif p.status == 'proposed' %}badge--sun{% else %}badge--grey{% endif %}">{{ p|choice:'status' }}</span>{% if p.program %}<a class="badge" href="{{ p.program.get_absolute_url }}">{% icon p.program.icon 13 %} {{ p.program|tr:'title' }}</a>{% endif %}{% if p.short_name %}<span class="badge badge--sky">{{ p.short_name }}</span>{% endif %}</div>
+  <h1 style="max-width:26ch">{{ p|tr:'title' }}</h1>
+  <p class="lede">{{ p|tr:'summary' }}</p>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap detail">
+  <div>
+    {% if p.img_src %}<div class="hero-img">{% include "partials/img.html" with src=p.img_src alt="" loading="eager" %}</div>{% endif %}
+    {% if p.body %}<h2 style="font-size:1.4rem;margin-bottom:10px">{% t "The problem" %}</h2><div class="prose">{{ p|tr:'body'|markup }}</div>{% endif %}
+    {% with objs=p|trlines:'objectives' %}{% if objs %}<h2 style="font-size:1.4rem;margin:32px 0 12px">{% t "Objectives" %}</h2><ol class="list-num">{% for o in objs %}<li>{{ o }}</li>{% endfor %}</ol>{% endif %}{% endwith %}
+    {% with acts=p|trlines:'activities' %}{% if acts %}<h2 style="font-size:1.4rem;margin:32px 0 12px">{% t "Activities" %}</h2><ul class="ticks">{% for o in acts %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}{% endwith %}
+    {% with res=p|trlines:'results' %}{% if res %}<h2 style="font-size:1.4rem;margin:32px 0 12px">{% t "Results" %}</h2><ul class="ticks">{% for o in res %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}{% endwith %}
+    {% if updates %}<h2 style="font-size:1.4rem;margin:36px 0 14px">{% t "Project journey" %}</h2>
+      <div class="tl">{% for u in updates %}<div class="tl__i"><b class="y">{{ u.date|ld:"j M Y" }}</b><h4>{{ u|tr:'title' }}</h4>{% if u.text %}<p>{{ u|tr:'text' }}</p>{% endif %}{% if u.amount_spent %}<span class="amt-spent">{% icon 'wallet' 14 %} {% t "Spent" %}: ৳{{ u.amount_spent|num }}</span>{% endif %}{% if u.img_src %}<a href="{{ u.img_src }}" data-lightbox><img src="{{ u.img_src }}" alt="" style="margin-top:10px;border-radius:12px;max-height:240px;object-fit:cover"></a>{% endif %}</div>{% endfor %}</div>{% endif %}
+    {% if photos %}<h2 style="font-size:1.4rem;margin:36px 0 14px">{% t "Photos" %}</h2><div class="masonry">{% for ph in photos %}<a href="{{ ph.img_src }}" data-lightbox><img src="{{ ph.img_src }}" alt="{{ ph|tr:'caption' }}" loading="lazy"></a>{% endfor %}</div>{% endif %}
+    {% if voices %}<h2 style="font-size:1.4rem;margin:36px 0 14px">{% t "Voices" %}</h2><div class="grid g2">{% for v in voices %}<figure class="voice" style="margin:0"><blockquote>{{ v|tr:'quote' }}</blockquote><figcaption class="who"><span class="avatar">{{ v.name|initials }}</span><div><b>{{ v|tr:'name' }}</b><small>{{ v|choice:'group' }}</small></div></figcaption></figure>{% endfor %}</div>{% endif %}
+  </div>
+  <aside class="sticky">
+    <div class="panel" style="box-shadow:var(--sh2)">
+      {% if p.status == 'proposed' or p.accepts_donations %}
+        {% if p.budget %}<b style="font-size:1.8rem;color:var(--g8)">৳{{ p.raised|num }}</b> <span class="muted">{% t "raised of" %} ৳{{ p.budget|num }}</span>
+        <div class="progress progress--sun" style="margin:10px 0"><span data-p="{{ p.percent }}"></span></div>
+        <p class="small muted">{% t "Still needed" %}: <b style="color:var(--ink)">৳{{ p.gap|num }}</b>{% if p.budget_is_indicative %} · {% t "indicative budget" %}{% endif %}</p>{% endif %}
+        <a class="btn btn--sun btn--block btn--lg" href="{% url 'giving:donate' %}?project={{ p.pk }}">{% icon 'heart' 18 %} {% t "Fund this project" %}</a>
+        <a class="btn btn--line btn--block" style="margin-top:8px" href="{% url 'engage:contact' %}?type=partnership">{% t "Fund the whole project" %}</a>
+        <hr style="border:0;border-top:1px solid var(--line2);margin:18px 0">
+      {% endif %}
+      <div class="facts">
+        {% if p.start_label %}<div class="fact"><span class="fi">{% icon 'calendar' 17 %}</span><div><small>{% t "Duration" %}</small><b>{{ p|duration }}</b></div></div>{% endif %}
+        {% if p.funder %}<div class="fact"><span class="fi">{% icon 'handshake' 17 %}</span><div><small>{% t "Donor" %}</small><b>{{ p|tr:'funder' }}</b></div></div>{% endif %}
+        {% if p.location %}<div class="fact"><span class="fi">{% icon 'pin' 17 %}</span><div><small>{% t "Location" %}</small><b>{{ p|tr:'location' }}</b></div></div>{% endif %}
+        {% if p.beneficiaries %}<div class="fact"><span class="fi">{% icon 'users' 17 %}</span><div><small>{% t "Target group" %}</small><b>{{ p|tr:'beneficiaries' }}</b></div></div>{% endif %}
+        {% if p.budget and p.status != 'proposed' %}<div class="fact"><span class="fi">{% icon 'wallet' 17 %}</span><div><small>{% t "Budget" %}</small><b>৳{{ p.budget|num }}</b></div></div>{% endif %}
+        {% if spent %}<div class="fact"><span class="fi">{% icon 'receipt' 17 %}</span><div><small>{% t "Spending reported so far" %}</small><b>৳{{ spent|num }}</b></div></div>{% endif %}
+      </div>
+    </div>
+  </aside>
+</div></section>
+{% if related %}<section class="section section--white"><div class="wrap"><div class="head"><div><h2>{% t "More in this program" %}</h2></div></div><div class="grid g3">{% for p in related %}{% include "partials/project_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

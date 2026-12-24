@@ -1,0 +1,7 @@
+{% extends "engage/_form_page.html" %}{% load bbf %}
+{% block title %}{% t "Request a document" %}{% endblock %}
+{% block crumbs %}{% icon 'chevron-r' 14 %}<a href="{% url 'core:transparency' %}">{% t "Transparency" %}</a>{% endblock %}
+{% block crumb %}{% t "Request" %}{% endblock %}
+{% block ptitle %}{{ doc|tr:'title' }}{% endblock %}
+{% block plede %}{% t "This document is shared on request with donors, partners and regulators. Tell us who you are and we will email it." %}{% endblock %}
+{% block btn %}{% t "Request document" %}{% endblock %}

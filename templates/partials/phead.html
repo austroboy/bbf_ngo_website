@@ -1,0 +1,6 @@
+{% load bbf %}<header class="phead"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% if parent_url %}{% icon 'chevron-r' 14 %}<a href="{{ parent_url }}">{{ parent_label }}</a>{% endif %}{% icon 'chevron-r' 14 %}<span>{{ crumb|default:title }}</span></nav>
+  {% if kicker %}<span class="kicker">{{ kicker }}</span>{% endif %}
+  <h1>{{ title }}</h1>
+  {% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
+</div></header>

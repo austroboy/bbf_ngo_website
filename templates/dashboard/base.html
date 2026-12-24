@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Dashboard{% endblock %} — {{ site.short_name|default:"BBF" }} Dashboard</title>
+  <title>{% block title %}Dashboard{% endblock %} — BBF Dashboard</title>
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 </head>
@@ -13,15 +13,15 @@
 {% block body %}
 <div class="app">
   <aside class="side">
-    <a class="side__brand" href="{% url 'dashboard:home' %}"><img src="{% static 'img/emblem.png' %}" alt=""><div><strong>{{ site.name|default:"BBF" }}</strong><span>Content dashboard</span></div></a>
+    <a class="side__brand" href="{% url 'dashboard:home' %}"><img src="{% static 'img/emblem.png' %}" alt=""><div><strong>{{ site.name|default:"BBF" }}</strong><span>BBF Connect · Dashboard</span></div></a>
     <a class="nav-link {% if not section %}is-active{% endif %}" href="{% url 'dashboard:home' %}">{% icon 'grid' 18 %} Overview</a>
     {% for group, items in nav %}
       <h6>{{ group }}</h6>
-      {% for s in items %}<a class="nav-link {% if section.key == s.key %}is-active{% endif %}" href="{% url 'dashboard:list' s.key %}">{% icon s.icon 18 %} {{ s.label }}{% if s.inbox and forloop.first and unread %}<span class="count">{{ unread }}</span>{% endif %}</a>{% endfor %}
+      {% for s in items %}<a class="nav-link {% if section.key == s.key %}is-active{% endif %}" href="{% url 'dashboard:list' s.key %}">{% icon s.icon 18 %} {{ s.label }}{% with n=badges|get_item:s.key %}{% if n %}<span class="count">{{ n }}</span>{% endif %}{% endwith %}</a>{% endfor %}
     {% endfor %}
     <h6>Account</h6>
     <a class="nav-link" href="{% url 'core:home' %}" target="_blank">{% icon 'external' 18 %} View website</a>
-    <a class="nav-link" href="/admin/auth/user/">{% icon 'users' 18 %} Users &amp; permissions</a>
+    {% if request.user.is_superuser %}<a class="nav-link" href="/admin/auth/user/">{% icon 'users' 18 %} Users &amp; roles</a>{% endif %}
     <a class="nav-link" href="{% url 'dashboard:password' %}">{% icon 'shield' 18 %} Change password</a>
   </aside>
   <div class="main">

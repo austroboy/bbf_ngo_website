@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "News & updates" %}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{% t "News" %}</span></nav>
+  <h1>{% t "News, project updates and stories" %}</h1>
+  <p class="lede">{% t "Subscribe at the bottom of the page — every new post comes to your email." %}</p>
+  <div class="tabs"><a class="tab {% if not kind %}on{% endif %}" href="?">{% t "All" %}</a>{% for k, v in kinds %}<a class="tab {% if kind == k %}on{% endif %}" href="?kind={{ k }}">{{ v|t }}</a>{% endfor %}</div>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap">
+  {% if page_obj.object_list %}<div class="grid g3">{% for post in page_obj %}{% include "partials/post_card.html" %}{% endfor %}</div>{% include "partials/pager.html" %}
+  {% else %}<div class="empty"><span class="ei">{% icon 'news' 28 %}</span><h3>{% t "Nothing here yet" %}</h3><a href="?">{% t "See all news" %}</a></div>{% endif %}
+</div></section>
+{% endblock %}

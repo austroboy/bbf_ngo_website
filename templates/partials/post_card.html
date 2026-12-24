@@ -1,11 +1,9 @@
-{% load bbf %}<a class="card" href="{{ post.get_absolute_url }}" data-reveal style="--d:{{ forloop.counter0|default:0 }}00ms">
-  <div class="card__media">{% include "partials/img.html" with src=post.img_src alt=post.title %}
-    <div class="badges"><span class="badge">{{ post|choice:'kind' }}</span></div>
-    <div class="date-badge"><b>{{ post.published|ld:"j" }}</b><small>{{ post.published|ld:"M Y" }}</small></div>
-  </div>
+{% load bbf %}<a class="card" href="{{ post.get_absolute_url }}">
+  <div class="card__media">{% include "partials/img.html" with src=post.img_src alt=post.title %}<div class="badges"><span class="badge">{{ post|choice:'kind' }}</span></div></div>
   <div class="card__body">
-    <h3>{{ post|tr:'title' }}</h3>
+    <small class="muted">{{ post.published|ld:"j F Y" }}{% if post.place %} · {{ post|tr:'place' }}{% endif %}</small>
+    <h3 style="margin-top:4px">{{ post|tr:'title' }}</h3>
     {% if post.excerpt %}<p>{{ post|tr:'excerpt' }}</p>{% endif %}
-    <div class="card__foot"><span class="muted">{% if post.category %}{{ post.category|tr:'name' }}{% endif %}</span><span class="more">{% t "Read" %} {% icon 'arrow' 16 %}</span></div>
+    <span class="link" style="margin-top:auto">{% t "Read" %} {% icon 'arrow' 16 %}</span>
   </div>
 </a>

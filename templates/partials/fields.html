@@ -1,0 +1,7 @@
+{% load bbf %}{% if form.non_field_errors %}<p class="err">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+{% for f in form.hidden_fields %}{{ f }}{% endfor %}
+{% for f in form.visible_fields %}{% if f.name != 'website' %}
+{% if f.field.widget.input_type == 'checkbox' %}<label class="check">{{ f }}<span>{{ f.label|t }}</span></label>{% if f.errors %}<p class="err">{{ f.errors|join:" " }}</p>{% endif %}
+{% else %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label|t }}{% if not f.field.required %} <span class="opt">({% t "optional" %})</span>{% endif %}</label>{{ f }}{% if f.help_text %}<div class="help">{{ f.help_text|t }}</div>{% endif %}{% if f.errors %}<p class="err">{{ f.errors|join:" " }}</p>{% endif %}</div>{% endif %}
+{% endif %}{% endfor %}
+<input type="text" name="website" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">

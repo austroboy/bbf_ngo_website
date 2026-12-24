@@ -1,0 +1,22 @@
+{% extends "engage/_form_page.html" %}{% load bbf %}
+{% block title %}{% t "Contact us" %}{% endblock %}
+{% block crumb %}{% t "Contact" %}{% endblock %}{% block ptitle %}{% t "Contact us" %}{% endblock %}{% block plede %}{% t "Questions, partnerships, proposals, media or CSR — write to us and we reply within two working days." %}{% endblock %}{% block btn %}{% t "Send message" %}{% endblock %}
+{% block intro %}
+<div class="tabs" style="margin:0 0 18px">{% for k, v in form.fields.kind.choices %}<a class="tab {% if kind == k %}on{% endif %}" href="?type={{ k }}">{{ v|t }}</a>{% endfor %}</div>
+{% if kind == 'proposal' or kind == 'partnership' or kind == 'csr' %}<p class="note" style="margin-bottom:16px">{% t "For partnerships and proposals, tell us the area, location and approximate budget. You can attach a concept note (PDF or Word)." %}</p>{% endif %}
+{% endblock %}
+{% block side %}
+<aside class="sticky"><div class="panel">
+  <h3>{% t "Talk to us directly" %}</h3>
+  <div class="facts" style="margin-top:12px">
+    <div class="fact"><span class="fi">{% icon 'phone' 17 %}</span><div><small>{% t "Phone" %}</small><b><a href="tel:{{ site.phone }}">{{ site.phone|ltext }}</a></b>{% if site.phone_alt %}<b><a href="tel:{{ site.phone_alt }}">{{ site.phone_alt|ltext }}</a></b>{% endif %}</div></div>
+    <div class="fact"><span class="fi">{% icon 'mail' 17 %}</span><div><small>{% t "Email" %}</small><b><a href="mailto:{{ site.email }}">{{ site.email }}</a></b></div></div>
+    <div class="fact"><span class="fi">{% icon 'pin' 17 %}</span><div><small>{% t "Office" %}</small><b>{{ site|tr:'address' }}</b></div></div>
+    {% if site.office_hours %}<div class="fact"><span class="fi">{% icon 'clock' 17 %}</span><div><small>{% t "Office hours" %}</small><b>{{ site|tr:'office_hours' }}</b></div></div>{% endif %}
+  </div>
+  {% if site.whatsapp %}<a class="btn btn--line btn--block" style="margin-top:14px" target="_blank" rel="noopener" href="https://wa.me/{{ site.whatsapp }}">WhatsApp</a>{% endif %}
+  {% if site.map_embed_url %}<iframe src="{{ site.map_embed_url }}" title="Map" loading="lazy" style="width:100%;height:220px;border:0;border-radius:14px;margin-top:14px"></iframe>{% endif %}
+</div>
+<div class="panel panel--tint" style="margin-top:14px"><h3 style="font-size:1.05rem">{% t "Have a complaint?" %}</h3><p class="small muted" style="margin:6px 0 10px">{% t "Use our confidential feedback channel — you can stay anonymous." %}</p><a class="link" href="{% url 'engage:feedback' %}">{% t "Give feedback" %} {% icon 'arrow' 15 %}</a></div>
+</aside>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Knowledge hub" %}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{% t "Knowledge hub" %}</span></nav>
+  <h1>{% t "Reports, research and lessons learned" %}</h1>
+  <p class="lede">{% t "What we learn in the field — shared for other organisations, students and policy makers." %}</p>
+  <div class="tabs"><a class="tab {% if not kind %}on{% endif %}" href="?">{% t "All" %}</a>{% for k, v in kinds %}{% if k != 'registration' %}<a class="tab {% if kind == k %}on{% endif %}" href="?kind={{ k }}">{{ v|t }}</a>{% endif %}{% endfor %}</div>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap">
+  {% if items %}<div class="grid g3">{% for d in items %}<div class="card"><div class="card__media" style="aspect-ratio:16/9">{% if d.img_src %}<img src="{{ d.img_src }}" alt="">{% else %}<div class="ph" style="background:linear-gradient(150deg,var(--g7),var(--g9))"><span style="color:#fff">{% icon 'book' 40 %}</span></div>{% endif %}</div><div class="card__body"><span class="badge" style="align-self:flex-start">{{ d|choice:'kind' }}{% if d.year %} · {% bn_year d.year %}{% endif %}</span><h3 style="margin-top:8px">{{ d|tr:'title' }}</h3>{% if d.summary %}<p>{{ d|tr:'summary' }}</p>{% endif %}<div class="card__foot">{% if d.url %}<a class="btn btn--line btn--sm" href="{{ d.url }}" target="_blank" rel="noopener">{% icon 'download' 15 %} {% t "Download" %}</a>{% else %}<a class="btn btn--ghost btn--sm" href="{% url 'engage:doc_request' d.pk %}">{% t "Request a copy" %}</a>{% endif %}</div></div></div>{% endfor %}</div>
+  {% else %}<div class="empty"><span class="ei">{% icon 'book' 28 %}</span><h3>{% t "Publications are being added" %}</h3><p>{% t "Annual reports, research and training materials will be published here." %}</p></div>{% endif %}
+  {% if stories %}<h2 style="margin:48px 0 18px">{% t "Case studies from the field" %}</h2><div class="grid g3">{% for post in stories %}{% include "partials/post_card.html" %}{% endfor %}</div>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ p|tr:'title' }}{% endblock %}
+{% block description %}{{ p|tr:'excerpt'|truncatechars:160 }}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap narrow">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<a href="{% url 'core:news' %}">{% t "News" %}</a>{% icon 'chevron-r' 14 %}<span>{{ p|choice:'kind' }}</span></nav>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="badge">{{ p|choice:'kind' }}</span><span class="badge badge--grey">{% icon 'calendar' 13 %} {{ p.published|ld:"j F Y" }}</span>{% if p.place %}<span class="badge badge--grey">{% icon 'pin' 13 %} {{ p|tr:'place' }}</span>{% endif %}</div>
+  <h1>{{ p|tr:'title' }}</h1>
+  {% if p.excerpt %}<p class="lede">{{ p|tr:'excerpt' }}</p>{% endif %}
+</div></header>
+<section class="section" style="padding-top:32px"><div class="wrap narrow">
+  {% if p.img_src %}<div class="hero-img">{% include "partials/img.html" with src=p.img_src alt="" loading="eager" %}</div>{% endif %}
+  <article class="prose">{{ p|tr:'body'|markup }}</article>
+  {% if p.project %}<a class="panel" href="{{ p.project.get_absolute_url }}" style="display:flex;gap:14px;align-items:center;margin-top:28px;color:var(--ink)"><span class="prog__ic t-green">{% icon 'folder' 22 %}</span><span><small class="muted">{% t "Part of the project" %}</small><br><b>{{ p.project|tr:'title' }}</b></span></a>{% endif %}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px" class="no-print">
+    <button class="btn btn--line btn--sm" type="button" data-listen="article">{% icon 'volume' 16 %} {% t "Listen" %}</button>
+    <a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}">{% icon 'facebook' 16 %} {% t "Share" %}</a>
+    <button class="btn btn--line btn--sm" type="button" data-copy="{{ request.build_absolute_uri }}">{% icon 'copy' 16 %} {% t "Copy link" %}</button>
+  </div>
+</div></section>
+{% if more %}<section class="section section--white"><div class="wrap"><div class="head"><div><h2>{% t "More news" %}</h2></div></div><div class="grid g3">{% for post in more %}{% include "partials/post_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

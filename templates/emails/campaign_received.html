@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}{% load bbf %}
+{% block body %}<h1 style="margin:0 0 12px;font-size:22px">{% t "We received your fundraiser" %}</h1>
+<p><b>{{ c.title }}</b></p>
+<p>{% t "Our team will check the documents and may call you. After verification it will go live and anyone can donate." %}</p>
+<p>{% t "Private preview link (keep it safe):" %}<br><a href="{{ base }}{{ c.get_absolute_url }}?t={{ c.token }}" style="color:#146b48">{{ base }}{{ c.get_absolute_url }}?t={{ c.token }}</a></p>{% endblock %}

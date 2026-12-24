@@ -1,0 +1,4 @@
+{% extends "engage/_form_page.html" %}{% load bbf %}
+{% block title %}{% t "Share your voice" %}{% endblock %}
+{% block crumb %}{% t "Share" %}{% endblock %}{% block crumbs %}{% icon 'chevron-r' 14 %}<a href="{% url 'core:voices' %}">{% t "Voices" %}</a>{% endblock %}{% block ptitle %}{% t "Share your voice" %}{% endblock %}{% block plede %}{% t "Tell us in your own words how a BBF activity touched your life. Children should share with a parent or guardian." %}{% endblock %}{% block btn %}{% t "Send my story" %}{% endblock %}
+{% block intro %}<p class="note" style="margin-bottom:16px">{% t "We read every story first. We publish only with your consent, and we never show a child's full name or contact." %}</p>{% endblock %}

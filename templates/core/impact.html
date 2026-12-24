@@ -1,42 +1,61 @@
 {% extends "base.html" %}{% load bbf %}
-{% block title %}{% t "Our impact" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block title %}{% t "Our impact" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
-{% t "Our impact" as crumb %}{% t "Twenty-five years of change, counted carefully" as ttl %}{% t "Every number on this page comes from our own project records — reach, places and partners since 2001." as ld %}
-{% include "partials/banner.html" with title=ttl crumb=crumb lede=ld bg=bg %}
-<div class="wrap" style="margin-top:-70px;position:relative;z-index:2"><div class="stats" data-reveal>
-  <div class="stat"><span class="stat__icon">{% icon 'users' 26 %}</span><div><div class="stat__num"><span data-count="{{ total_reach }}">{{ total_reach|num }}</span></div><div class="stat__label">{% t "people reached by the projects listed on this site" %}</div></div></div>
-  <div class="stat"><span class="stat__icon">{% icon 'folder' 26 %}</span><div><div class="stat__num"><span data-count="{{ project_count }}">{{ project_count|num }}</span></div><div class="stat__label">{% t "projects delivered and running" %}</div></div></div>
-  <div class="stat"><span class="stat__icon">{% icon 'handshake' 26 %}</span><div><div class="stat__num"><span data-count="{{ partner_count }}">{{ partner_count|num }}</span></div><div class="stat__label">{% t "donors and partners" %}</div></div></div>
-  <div class="stat"><span class="stat__icon">{% icon 'pin' 26 %}</span><div><div class="stat__num"><span data-count="{{ area_count }}">{{ area_count|num }}</span></div><div class="stat__label">{% t "working areas across Chattogram division" %}</div></div></div>
-</div></div>
-
-<section class="section">
-  <div class="wrap two">
-    <div data-reveal><span class="eyebrow">{% t "Reach by theme" %}</span><h2>{% t "Who our projects have reached" %}</h2><p class="lede" style="margin-top:16px">{% t "Children and education make up the largest share — from school access in East Bakalia to second-chance learning for out-of-school children." %}</p><a class="btn btn--green" href="{% url 'projects:list' %}">{% t "Browse all projects" %} {% icon 'arrow' 18 %}</a></div>
-    <div class="panel" data-reveal style="--d:120ms">{% include "partials/bars.html" %}</div>
+{% t "Impact" as crumb %}{% t "The change, counted carefully" as ttl %}{% t "Every number below comes from our project records and is updated from the dashboard. Where a number is an estimate, we say so." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+<section class="section" style="padding-top:36px"><div class="wrap">
+  <div class="nums">
+    <div class="num"><b>{{ nums.reach|num }}</b><span>{% t "people reached by our projects" %}</span></div>
+    <div class="num"><b>{{ nums.projects|num }}</b><span>{% t "projects delivered and running" %}</span></div>
+    <div class="num"><b>{{ nums.areas|num }}</b><span>{% t "working areas" %}</span></div>
+    <div class="num"><b>{{ nums.partners|num }}</b><span>{% t "donors and partners" %}</span></div>
   </div>
-</section>
-
-<section class="section section--white">
-  <div class="wrap">
-    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "Growth over time" %}</span><h2>{% t "Projects started in each decade" %}</h2></div></div>
-    <div class="cols" data-reveal>{% for d, n, pct in decades %}<div class="col"><div class="col__bar"><span style="--h:{{ pct }}%"><b>{{ n|num }}</b></span></div><small>{{ d|ltext }}</small></div>{% endfor %}</div>
-  </div>
-</section>
-
-{% if biggest %}
-<section class="section">
-  <div class="wrap">
-    <div class="head" data-reveal><div><span class="eyebrow">{% t "Largest reach" %}</span><h2>{% t "Projects that reached the most people" %}</h2></div></div>
-    <div class="rank">{% for p in biggest %}<a class="rank__row" href="{{ p.get_absolute_url }}" data-reveal style="--d:{{ forloop.counter0 }}00ms"><span class="rank__n">{{ forloop.counter|num }}</span><span class="rank__img">{% include "partials/img.html" with src=p.img_src alt="" %}</span><span class="rank__t"><b>{{ p|tr:'title' }}</b><small>{{ p|tr:'beneficiaries' }}</small></span><span class="rank__v">{{ p.beneficiary_count|num }}</span></a>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}
-
-{% if stories %}
-<section class="section section--mint"><div class="wrap">
-  <div class="head" data-reveal><div><span class="eyebrow">{% t "Stories of change" %}</span><h2>{% t "Behind the numbers" %}</h2></div><a class="btn btn--soft" href="{% url 'stories' %}">{% t "All stories" %} {% icon 'arrow' 18 %}</a></div>
-  <div class="cards cards--3">{% for post in stories %}{% include "partials/post_card.html" %}{% endfor %}</div>
+  <p class="source">{% icon 'info' 14 %} {% t "Source: participant numbers reported by each project" %}{% if nums.first_year %} ({% bn_year nums.first_year %}–{% bn_year year %}){% endif %}. {% t "Some people took part in more than one project." %}</p>
 </div></section>
-{% endif %}
+
+<section class="section section--white"><div class="wrap trust">
+  <div>
+    <span class="kicker">{% icon 'users' 16 %} {% t "Who we reach" %}</span>
+    <h2>{% t "Women, children, youth and persons with disabilities" %}</h2>
+    <p class="lede" style="margin-top:12px">{% t "Each project is counted under the group it mainly serves." %}</p>
+  </div>
+  <div class="panel"><div class="bars">{% for g in groups %}<div><div class="bar__top"><b>{{ g.label|t }}</b><span>{{ g.total|num }} {% t "people" %} · {{ g.n|num }} {% t "projects" %}</span></div><div class="progress"><span data-p="{{ g.pct }}"></span></div></div>{% endfor %}</div></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'compass' 16 %} {% t "By program" %}</span><h2>{% t "Reach in each area of work" %}</h2></div></div>
+  <div class="grid g2">{% for r in reach %}<a class="panel" href="{{ r.program.get_absolute_url }}" style="color:var(--ink);display:flex;gap:16px;align-items:center"><span class="prog__ic t-{{ r.program.color }}">{% icon r.program.icon 24 %}</span><div style="flex:1"><div class="bar__top"><b>{{ r.program|tr:'title' }}</b><span>{% if r.total %}{{ r.total|num }} {% t "people" %}{% else %}{{ r.program|choice:'status' }}{% endif %}</span></div><div class="progress"><span data-p="{{ r.pct }}"></span></div></div></a>{% endfor %}</div>
+</div></section>
+
+<section class="section section--white" id="map"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'map' 16 %} {% t "Impact map" %}</span><h2>{% t "Where the work happens" %}</h2><p>{% t "Tap a pin to see what we do there." %}</p></div></div>
+  <div id="impact-map" class="map" role="img" aria-label="{% t 'Map of working areas' %}"></div>
+  <div class="grid g3" style="margin-top:18px">{% for a in areas %}<div class="panel"><span class="badge">{% icon 'pin' 13 %} {{ a|tr:'district' }}</span><h4 style="margin-top:8px">{{ a|tr:'name' }}</h4><div class="tags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">{% for pr in a|trlines:'projects'|slice:":4" %}<span class="badge badge--grey">{{ pr }}</span>{% endfor %}</div></div>{% endfor %}</div>
+</div></section>
+
+{% if top %}<section class="section"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'chart' 16 %} {% t "Largest reach" %}</span><h2>{% t "Projects that reached the most people" %}</h2></div></div>
+  <div class="grid" style="gap:10px">{% for p in top %}<a class="panel" href="{{ p.get_absolute_url }}" style="color:var(--ink);display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:14px 18px"><span class="avatar" style="width:38px;height:38px;background:var(--sun1);color:#8a5a00">{{ forloop.counter|num }}</span><span><b>{{ p|tr:'title' }}</b><br><small class="muted">{{ p|tr:'beneficiaries' }}</small></span><b style="font-size:1.3rem;color:var(--g7)">{{ p.beneficiary_count|num }}</b></a>{% endfor %}</div>
+</div></section>{% endif %}
+
+{% if stories or voices %}<section class="section section--white"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'quote' 16 %} {% t "Stories of change" %}</span><h2>{% t "Behind the numbers" %}</h2></div></div>
+  <div class="grid g3">{% for post in stories %}{% include "partials/post_card.html" %}{% endfor %}{% for v in voices %}<figure class="voice" style="margin:0"><blockquote>{{ v|tr:'quote' }}</blockquote><figcaption class="who"><span class="avatar">{{ v.name|initials }}</span><div><b>{{ v|tr:'name' }}</b><small>{{ v|choice:'group' }}</small></div></figcaption></figure>{% endfor %}</div>
+</div></section>{% endif %}
 {% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  const el = document.getElementById("impact-map"); if (!el || !window.L) return;
+  const pts = {{ points|safe }};
+  const map = L.map(el, { scrollWheelZoom: false }).setView([22.35, 91.85], 9);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+  const icon = L.divIcon({ className: "", html: '<span style="display:block;width:22px;height:22px;border-radius:50%;background:#146b48;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
+  const b = [];
+  const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  pts.forEach(p => { L.marker([p.lat, p.lng], { icon }).addTo(map).bindPopup("<b>" + esc(p.name) + "</b><br><small>" + esc(p.district) + "</small><p style='margin:.4em 0 0'>" + esc(p.text) + "</p>"); b.push([p.lat, p.lng]); });
+  if (b.length > 1) map.fitBounds(b, { padding: [40, 40] });
+})();
+</script>{% endblock %}

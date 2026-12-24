@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Donation" %}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:600px">
+  <div class="panel center" style="box-shadow:var(--sh2);padding:40px 28px">
+    <div class="empty" style="border:0;padding:0;background:none"><span class="ei" style="{% if state == 'check' %}background:var(--sun1);color:var(--sun-d){% else %}background:var(--coral1);color:var(--coral){% endif %}">{% if state == 'check' %}{% icon 'clock' 30 %}{% else %}{% icon 'close' 30 %}{% endif %}</span></div>
+    {% if state == 'failed' %}<h1 style="font-size:1.8rem">{% t "The payment did not go through" %}</h1><p class="lede" style="margin:12px auto 24px">{% t "No money was taken. You can try again, or use another method." %}</p>
+    {% elif state == 'cancelled' %}<h1 style="font-size:1.8rem">{% t "Payment cancelled" %}</h1><p class="lede" style="margin:12px auto 24px">{% t "No money was taken. Whenever you are ready, you can give again." %}</p>
+    {% else %}<h1 style="font-size:1.8rem">{% t "We are confirming your payment" %}</h1><p class="lede" style="margin:12px auto 24px">{% t "This can take a minute. If money was taken, your donation will be confirmed automatically. Keep your Donation ID." %}</p>{% endif %}
+    {% if d %}<p><b>{% t "Donation ID" %}: {{ d.donation_id }}</b></p>{% endif %}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+      <a class="btn btn--sun" href="{% url 'giving:donate' %}{% if d and d.campaign %}?campaign={{ d.campaign_id }}{% endif %}">{% t "Try again" %}</a>
+      {% if d %}<a class="btn btn--line" href="{% url 'giving:track' %}?id={{ d.donation_id }}">{% t "Check status" %}</a>{% endif %}
+      <a class="btn btn--ghost" href="{% url 'engage:contact' %}">{% t "Need help?" %}</a>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

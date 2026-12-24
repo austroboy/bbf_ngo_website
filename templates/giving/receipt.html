@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load static bbf %}
+{% block title %}{% t "Receipt" %} {{ d.donation_id }}{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:36px"><div class="wrap" style="max-width:860px">
+  {% if new and d.status == 'paid' %}<div class="note note--green no-print" style="margin-bottom:18px">{% icon 'heart' 18 %}<span><b>{% t "Thank you!" %}</b> {% t "Your donation was received. Save this page or your Donation ID to follow your gift." %}{% if d.email %} {% t "A copy of this receipt was sent to your email." %}{% endif %}</span></div>{% endif %}
+  <div class="panel" style="padding:clamp(22px,4vw,40px);box-shadow:var(--sh2)">
+    <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <div style="display:flex;gap:12px;align-items:center"><img src="{% static 'img/emblem.png' %}" alt="" width="50"><div><b style="font-size:1.1rem">{{ site.name }}</b><br><small class="muted">{% t "Registered NGO" %} — {% t "NGO Affairs Bureau" %} {{ "1829"|ltext }}</small></div></div>
+      <div style="text-align:right"><span class="badge {% if d.status == 'paid' %}badge--live{% else %}badge--coral{% endif %}">{{ d|choice:'status' }}</span><br><small class="muted">{{ d.paid_at|default:d.created|ld:"j F Y, g:i A" }}</small></div>
+    </div>
+    <hr style="border:0;border-top:1px dashed var(--line);margin:22px 0">
+    <h1 style="font-size:1.5rem">{% t "Donation receipt" %}</h1>
+    <div class="grid g2" style="margin-top:16px;gap:12px">
+      <div class="fact"><span class="fi">{% icon 'receipt' 18 %}</span><div><small>{% t "Donation ID" %}</small><b>{{ d.donation_id }}</b></div></div>
+      <div class="fact"><span class="fi">{% icon 'wallet' 18 %}</span><div><small>{% t "Amount" %}</small><b>৳{{ d.amount|num }} ({{ d|choice:'frequency' }})</b></div></div>
+      <div class="fact"><span class="fi">{% icon 'heart' 18 %}</span><div><small>{% t "For" %}</small><b>{{ d.target_label }}</b></div></div>
+      <div class="fact"><span class="fi">{% icon 'user' 18 %}</span><div><small>{% t "Donor" %}</small><b>{% if d.is_anonymous %}{% t "Anonymous" %}{% else %}{{ d.name }}{% endif %}</b></div></div>
+      {% if d.card_type %}<div class="fact"><span class="fi">{% icon 'card' 18 %}</span><div><small>{% t "Paid with" %}</small><b>{{ d.card_type }}</b></div></div>{% endif %}
+      {% if d.bank_tran_id %}<div class="fact"><span class="fi">{% icon 'bank' 18 %}</span><div><small>{% t "Bank reference" %}</small><b>{{ d.bank_tran_id }}</b></div></div>{% endif %}
+    </div>
+    <h3 style="margin:28px 0 8px">{% t "Your gift's journey" %}</h3>
+    {% include "giving/_stages.html" %}
+    <p class="small muted" style="margin-top:14px">{% t "When many gifts go to the same project, we report spending for the whole project. Your Donation ID shows which project your gift joined." %}</p>
+    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button class="btn btn--green" type="button" onclick="window.print()">{% icon 'print' 17 %} {% t "Print / save PDF" %}</button>
+      <button class="btn btn--line" type="button" data-copy="{{ d.donation_id }}">{% icon 'copy' 17 %} {% t "Copy Donation ID" %}</button>
+      <a class="btn btn--line" href="{% url 'giving:track' %}?id={{ d.donation_id }}">{% icon 'track' 17 %} {% t "Tracking page" %}</a>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,239 +1,335 @@
-from django.contrib import messages
+import json
+
+from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
 
+from giving.models import Campaign, Donation, DonationOption, giving_totals
+
+from .i18n import tr
 from .middleware import COOKIE, LANGS
-
-from careers.models import Opportunity
-from gallery.models import Album, Photo
-from news.models import Post
-from projects.models import Project
-
-from .i18n import t
-from .forms import ContactForm, SubscribeForm, VolunteerForm
-from .models import (FAQ, Publication, WorkArea, CoreValue, HeroSlide, Milestone, Page, Partner,
-                     Registration, Stat, Strategy, TeamMember, Testimonial)
+from .models import (FAQ, Album, CoreValue, FinancialYear, Milestone, Opportunity, Page, Partner, Post, Program,
+                     Project, Publication, Registration, SiteSettings, TeamMember, Video, Voice, WorkArea)
 
 
-def _photos():
-    return [p.img_src for p in Photo.objects.filter(album__is_published=True).order_by("album__order", "order")[:12] if p.img_src]
+# ------------------------------------------------------------------ shared numbers
+def impact_numbers():
+    projects = Project.objects.filter(is_published=True).exclude(status="proposed")
+    reach = projects.aggregate(t=Sum("beneficiary_count"))["t"] or 0
+    years = [y for y in projects.values_list("start_year", flat=True) if y]
+    return {
+        "reach": reach,
+        "projects": projects.count(),
+        "ongoing": projects.filter(status="ongoing").count(),
+        "areas": WorkArea.objects.filter(is_active=True).count(),
+        "partners": Partner.objects.filter(is_active=True).count(),
+        "first_year": min(years) if years else None,
+        "years": timezone.localdate().year - SiteSettings.load().founded_year,
+    }
 
 
-def _bg(i):
-    imgs = _photos()
-    return imgs[i % len(imgs)] if imgs else ""
-
-
-STEPS = [
-    ("Listen", "We start in the community — courtyard meetings and surveys to hear what people need.", "users"),
-    ("Organise", "People form self-help groups, youth clubs and women's committees that speak for themselves.", "handshake"),
-    ("Build skills", "Training, education and small grants turn plans into income, schooling and services.", "book"),
-    ("Advocate", "Together we carry evidence to ward councillors, departments and national policy makers.", "flag"),
-    ("Sustain", "Groups keep going after a project ends, linked to government services and networks.", "leaf"),
-]
-
-
-def theme_reach():
-    rows = (Project.objects.filter(is_published=True).values("theme")
+def group_reach():
+    rows = (Project.objects.filter(is_published=True).exclude(status="proposed").values("main_group")
             .annotate(total=Sum("beneficiary_count"), n=Count("id")).order_by("-total"))
-    labels = dict(Project.THEMES)
-    rows = [dict(r, label=labels.get(r["theme"], r["theme"])) for r in rows if r["total"]]
+    labels = dict(Project.GROUPS)
+    rows = [dict(r, label=labels.get(r["main_group"], r["main_group"])) for r in rows if r["total"]]
     top = max([r["total"] for r in rows] or [1])
     for r in rows:
-        r["pct"] = max(6, round(r["total"] * 100 / top))
+        r["pct"] = max(5, round(r["total"] * 100 / top))
     return rows
 
 
+def program_reach():
+    out = []
+    for p in Program.objects.filter(is_active=True).annotate(
+            total=Sum("projects__beneficiary_count", filter=~Q(projects__status="proposed")),
+            n=Count("projects", filter=Q(projects__is_published=True))):
+        out.append({"program": p, "total": p.total or 0, "n": p.n})
+    top = max([r["total"] for r in out] or [1]) or 1
+    for r in out:
+        r["pct"] = max(4, round(r["total"] * 100 / top)) if r["total"] else 0
+    return out
+
+
+def map_points():
+    return [{"name": tr(a, "name"), "district": tr(a, "district"), "lat": a.latitude, "lng": a.longitude,
+             "text": tr(a, "description")} for a in WorkArea.objects.filter(is_active=True) if a.latitude and a.longitude]
+
+
+def _photos(n=12):
+    from .models import Photo
+    return [p.img_src for p in Photo.objects.filter(album__is_published=True).order_by("album__order", "order")[:n] if p.img_src]
+
+
+# ------------------------------------------------------------------ pages
 def home(request):
-    current = Project.objects.filter(is_published=True, status="current")
+    proposed = Project.objects.filter(is_published=True, status="proposed")
     ctx = {
-        "slides": HeroSlide.objects.filter(is_active=True)[:6],
-        "stats": Stat.objects.filter(is_active=True)[:4],
-        "strategies": Strategy.objects.filter(is_active=True),
-        "current_projects": current[:5],
-        "previous": Project.objects.filter(is_published=True, status="previous").order_by("start_year", "id"),
-        "posts": Post.objects.filter(is_published=True)[:3],
-        "testimonials": Testimonial.objects.filter(is_active=True)[:6],
+        "nums": impact_numbers(),
+        "programs": Program.objects.filter(is_active=True),
+        "featured": Project.objects.filter(is_published=True, status="ongoing")[:3],
+        "proposed": proposed[:3],
+        "options": DonationOption.objects.filter(is_active=True)[:6],
+        "campaigns": Campaign.objects.filter(status="live")[:3],
+        "voices": Voice.objects.filter(is_active=True)[:8],
+        "voice_groups": voice_groups(),
+        "posts": Post.objects.filter(is_published=True, published__lte=timezone.now())[:3],
         "partners": Partner.objects.filter(is_active=True),
-        "photos": Photo.objects.filter(album__is_published=True).select_related("album")[:8],
-        "open_roles": [o for o in Opportunity.objects.filter(is_published=True)[:10] if o.is_open][:3],
-        "subscribe_form": SubscribeForm(),
-        "theme_reach": theme_reach(),
-        "areas": WorkArea.objects.filter(is_active=True)[:6],
-        "events": Post.objects.filter(is_published=True, kind="event")[:3],
-        "stories": Post.objects.filter(is_published=True, kind="story")[:2],
-        "faqs": FAQ.objects.filter(is_active=True)[:6],
-        "publications": Publication.objects.filter(is_active=True)[:4],
-        "steps": STEPS,
+        "totals": giving_totals(),
+        "fy": FinancialYear.objects.filter(is_active=True).first(),
+        "registrations": Registration.objects.filter(is_active=True),
+        "photos": _photos(6),
     }
     return render(request, "core/home.html", ctx)
 
 
 def about(request):
-    ctx = {
+    return render(request, "core/about.html", {
         "values": CoreValue.objects.filter(is_active=True),
         "registrations": Registration.objects.filter(is_active=True),
-        "milestones": Milestone.objects.filter(is_active=True),
-        "stats": Stat.objects.filter(is_active=True)[:4],
-        "partners": Partner.objects.filter(is_active=True),
-        "leaders": TeamMember.objects.filter(is_active=True, group__in=["executive", "management"])[:4],
-        "img1": _bg(1), "img2": _bg(9),
-    }
-    return render(request, "core/about.html", ctx)
+        "milestones": Milestone.objects.filter(is_active=True, status="done"),
+        "team": TeamMember.objects.filter(is_active=True),
+        "areas": WorkArea.objects.filter(is_active=True),
+        "programs": Program.objects.filter(is_active=True),
+        "nums": impact_numbers(),
+        "photos": _photos(4),
+        "approach": APPROACH,
+    })
 
 
-def what_we_do(request):
-    ctx = {
-        "bg": _bg(10),
-        "strategies": Strategy.objects.filter(is_active=True),
-        "approaches": [
-            ("Community mobilisation", "Organising people into groups that can speak and act for themselves."),
-            ("Rights-based approach", "Treating basic needs as entitlements that duty-bearers must deliver."),
-            ("Capacity building", "Training community members, partner groups and our own staff."),
-            ("Policy advocacy", "Carrying evidence from the ward level to local and national policy makers."),
-            ("Partnership & networking", "Working through alliances rather than alone."),
-            ("Gender & disability inclusion", "Designing every program so women and persons with disabilities lead."),
-            ("Research", "Development and public-health research that keeps our work honest."),
-        ],
-    }
-    return render(request, "core/what_we_do.html", ctx)
+APPROACH = [
+    ("users", "Listen first", "Courtyard meetings and surveys tell us what people need."),
+    ("handshake", "Organise", "People form self-help groups, youth clubs and women's committees."),
+    ("book", "Build skills", "Training, schooling and small grants turn plans into income and services."),
+    ("flag", "Speak up together", "We take evidence to councillors, departments and policy makers."),
+    ("leaf", "Make it last", "Groups keep going after a project ends, linked to public services."),
+]
 
 
-def team(request):
-    members = TeamMember.objects.filter(is_active=True)
+def programs(request):
+    return render(request, "core/programs.html", {"programs": Program.objects.filter(is_active=True),
+                                                  "reach": program_reach()})
+
+
+def program(request, slug):
+    p = get_object_or_404(Program, slug=slug, is_active=True)
+    projects = p.projects.filter(is_published=True)
+    return render(request, "core/program.html", {
+        "p": p, "ongoing": projects.filter(status="ongoing"), "completed": projects.filter(status="completed"),
+        "proposed": projects.filter(status="proposed"),
+        "reach": projects.exclude(status="proposed").aggregate(t=Sum("beneficiary_count"))["t"] or 0,
+        "options": p.options.filter(is_active=True)[:4],
+        "others": Program.objects.filter(is_active=True).exclude(pk=p.pk),
+    })
+
+
+def projects(request):
+    status = request.GET.get("status", "")
+    prog = request.GET.get("program", "")
+    qs = Project.objects.filter(is_published=True).select_related("program")
+    if status in dict(Project.STATUS):
+        qs = qs.filter(status=status)
+    if prog:
+        qs = qs.filter(program__slug=prog)
+    counts = {s: Project.objects.filter(is_published=True, status=s).count() for s, _ in Project.STATUS}
+    return render(request, "core/projects.html", {"items": qs, "status": status, "prog": prog, "counts": counts,
+                                                  "programs": Program.objects.filter(is_active=True)})
+
+
+def project(request, slug):
+    p = get_object_or_404(Project.objects.select_related("program"), slug=slug, is_published=True)
+    spent = p.updates.aggregate(t=Sum("amount_spent"))["t"] or 0
+    return render(request, "core/project.html", {
+        "p": p, "updates": p.updates.all(), "spent": spent, "photos": p.photos.all(),
+        "posts": p.posts.filter(is_published=True)[:3], "voices": p.voices.filter(is_active=True)[:3],
+        "related": Project.objects.filter(is_published=True, program=p.program).exclude(pk=p.pk)[:3] if p.program else [],
+    })
+
+
+def impact(request):
+    nums = impact_numbers()
+    top = Project.objects.filter(is_published=True).exclude(status="proposed").exclude(
+        beneficiary_count=None).order_by("-beneficiary_count")[:6]
+    return render(request, "core/impact.html", {
+        "nums": nums, "groups": group_reach(), "reach": program_reach(), "top": top,
+        "points": json.dumps(map_points()), "areas": WorkArea.objects.filter(is_active=True),
+        "stories": Post.objects.filter(is_published=True, kind="story")[:3],
+        "voices": Voice.objects.filter(is_active=True)[:3],
+        "year": timezone.localdate().year,
+    })
+
+
+def journey(request):
+    done = Project.objects.filter(is_published=True, status="completed").order_by("start_year")
+    return render(request, "core/journey.html", {
+        "done_ms": Milestone.objects.filter(is_active=True, status="done"),
+        "next_ms": Milestone.objects.filter(is_active=True, status="next"),
+        "completed": done, "ongoing": Project.objects.filter(is_published=True, status="ongoing"),
+        "proposed": Project.objects.filter(is_published=True, status="proposed"),
+        "nums": impact_numbers(),
+    })
+
+
+def transparency(request):
+    docs = Publication.objects.filter(is_active=True)
     groups = []
-    for key, label in TeamMember.GROUPS:
-        people = [m for m in members if m.group == key]
-        if people:
-            groups.append((label, people))
-    return render(request, "core/team.html", {"groups": groups})
+    for key, label in Publication.KINDS:
+        items = [d for d in docs if d.kind == key]
+        if items:
+            groups.append((label, items))
+    return render(request, "core/transparency.html", {
+        "totals": giving_totals(), "years": FinancialYear.objects.filter(is_active=True),
+        "doc_groups": groups, "registrations": Registration.objects.filter(is_active=True),
+        "team": TeamMember.objects.filter(is_active=True, group__in=["board", "management"]),
+        "policies": Page.objects.filter(is_published=True, menu="trust"),
+        "wall": Donation.objects.filter(status="paid", show_on_wall=True, is_anonymous=False)[:24],
+        "recent": Donation.objects.filter(status="paid").select_related("project", "program", "campaign")[:10],
+        "nums": impact_numbers(),
+    })
+
+
+def partners(request):
+    items = Partner.objects.filter(is_active=True)
+    groups = [(label, [p for p in items if p.kind == k]) for k, label in Partner.KINDS]
+    return render(request, "core/partners.html", {
+        "groups": [g for g in groups if g[1]], "total": items.count(),
+        "proposed": Project.objects.filter(is_published=True, status="proposed"),
+        "nums": impact_numbers(), "registrations": Registration.objects.filter(is_active=True),
+    })
 
 
 def get_involved(request):
-    form = VolunteerForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, t("Thank you — your volunteer application has been received. We will contact you soon."))
-        return redirect("core:get_involved")
-    ctx = {
-        "form": form,
-        "bg": _bg(4),
-        "total_reach": Project.objects.aggregate(t=Sum("beneficiary_count"))["t"] or 0,
-        "open_roles": [o for o in Opportunity.objects.filter(is_published=True) if o.is_open][:4],
-    }
-    return render(request, "core/get_involved.html", ctx)
+    return render(request, "core/get_involved.html", {
+        "campaigns": Campaign.objects.filter(status="live")[:3],
+        "jobs": [o for o in Opportunity.objects.filter(is_published=True)[:20] if o.is_open][:4],
+        "options": DonationOption.objects.filter(is_active=True)[:4],
+    })
 
 
-def contact(request):
-    form = ContactForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, t("Message sent. Our team usually replies within two working days."))
-        return redirect("core:contact")
-    return render(request, "core/contact.html", {"form": form, "bg": _bg(2)})
+def voice_groups():
+    counts = dict(Project.objects.filter(is_published=True).exclude(status="proposed").values_list("main_group")
+                  .annotate(n=Count("id")))
+    vc = dict(Voice.objects.filter(is_active=True).values_list("group").annotate(n=Count("id")))
+    return [
+        {"key": "child", "label": "Children", "icon": "child", "projects": counts.get("children", 0), "voices": vc.get("child", 0),
+         "text": "Working and out-of-school children back in learning, safe from hazardous work."},
+        {"key": "women", "label": "Women", "icon": "women", "projects": counts.get("women", 0), "voices": vc.get("women", 0),
+         "text": "Women in slums and fisher communities claiming justice, health care and income."},
+        {"key": "youth", "label": "Youth", "icon": "users", "projects": counts.get("youth", 0), "voices": vc.get("youth", 0),
+         "text": "Young people leading clubs, campaigns and humanitarian response."},
+        {"key": "disability", "label": "Disability", "icon": "access", "projects": counts.get("disability", 0), "voices": vc.get("disability", 0),
+         "text": "Persons with disabilities running businesses and claiming their rights."},
+    ]
 
 
-@require_POST
-def subscribe(request):
-    form = SubscribeForm(request.POST)
-    if form.is_valid():
-        form.save()
-        messages.success(request, t("Subscribed. You will hear from us when there is news worth sharing."))
-    else:
-        messages.error(request, t("Enter a valid email address to subscribe."))
-    return redirect(request.META.get("HTTP_REFERER") or "core:home")
+def voices(request):
+    g = request.GET.get("group", "")
+    qs = Voice.objects.filter(is_active=True)
+    if g:
+        qs = qs.filter(group=g)
+    return render(request, "core/voices.html", {"items": qs, "group": g, "groups": voice_groups()})
+
+
+def news(request, kind=""):
+    kind = kind or request.GET.get("kind", "")
+    qs = Post.objects.filter(is_published=True, published__lte=timezone.now())
+    if kind in dict(Post.KINDS):
+        qs = qs.filter(kind=kind)
+    page = Paginator(qs, 9).get_page(request.GET.get("page"))
+    return render(request, "core/news.html", {"page_obj": page, "kind": kind, "kinds": Post.KINDS})
+
+
+def post(request, slug):
+    p = get_object_or_404(Post, slug=slug, is_published=True)
+    more = Post.objects.filter(is_published=True).exclude(pk=p.pk)[:3]
+    return render(request, "core/post.html", {"p": p, "more": more})
+
+
+def gallery(request):
+    return render(request, "core/gallery.html", {"albums": Album.objects.filter(is_published=True).prefetch_related("photos"),
+                                                 "videos": Video.objects.filter(is_active=True)})
+
+
+def album(request, slug):
+    a = get_object_or_404(Album, slug=slug, is_published=True)
+    return render(request, "core/album.html", {"a": a, "photos": a.photos.all()})
+
+
+def knowledge(request):
+    kind = request.GET.get("kind", "")
+    qs = Publication.objects.filter(is_active=True).exclude(kind__in=["registration"])
+    if kind:
+        qs = qs.filter(kind=kind)
+    return render(request, "core/knowledge.html", {"items": qs, "kind": kind, "kinds": Publication.KINDS,
+                                                   "stories": Post.objects.filter(is_published=True, kind="story")[:3]})
+
+
+def careers(request):
+    items = list(Opportunity.objects.filter(is_published=True))
+    return render(request, "core/careers.html", {"open": [o for o in items if o.is_open],
+                                                 "closed": [o for o in items if not o.is_open][:6]})
+
+
+def opportunity(request, slug):
+    return render(request, "core/opportunity.html", {"o": get_object_or_404(Opportunity, slug=slug, is_published=True)})
+
+
+def faq(request):
+    return render(request, "core/faq.html", {"faqs": FAQ.objects.filter(is_active=True)})
 
 
 def page(request, slug):
-    obj = get_object_or_404(Page, slug=slug, is_published=True)
-    return render(request, "core/page.html", {"page": obj})
+    return render(request, "core/page.html", {"page": get_object_or_404(Page, slug=slug, is_published=True)})
 
 
 def search(request):
     q = (request.GET.get("q") or "").strip()
-    results = {}
+    results = []
     if len(q) >= 2:
-        results = {
-            "Projects": Project.objects.filter(is_published=True).filter(
-                Q(title__icontains=q) | Q(summary__icontains=q) | Q(short_name__icontains=q) | Q(body__icontains=q)
-                | Q(title_bn__icontains=q) | Q(summary_bn__icontains=q))[:12],
-            "News & stories": Post.objects.filter(is_published=True).filter(
-                Q(title__icontains=q) | Q(excerpt__icontains=q) | Q(body__icontains=q)
-                | Q(title_bn__icontains=q) | Q(excerpt_bn__icontains=q))[:12],
-            "Opportunities": Opportunity.objects.filter(is_published=True).filter(
-                Q(title__icontains=q) | Q(summary__icontains=q) | Q(title_bn__icontains=q))[:12],
-            "Pages": Page.objects.filter(is_published=True).filter(
-                Q(title__icontains=q) | Q(body__icontains=q) | Q(title_bn__icontains=q))[:12],
-            "Albums": Album.objects.filter(is_published=True).filter(Q(title__icontains=q) | Q(title_bn__icontains=q))[:12],
-        }
-    total = sum(len(v) for v in results.values())
-    return render(request, "core/search.html", {"q": q, "results": results, "total": total})
+        def m(*f):
+            cond = Q()
+            for x in f:
+                cond |= Q(**{f"{x}__icontains": q})
+            return cond
+        results = [
+            ("Projects", Project.objects.filter(is_published=True).filter(m("title", "title_bn", "summary", "short_name", "location"))[:10]),
+            ("Programs", Program.objects.filter(is_active=True).filter(m("title", "title_bn", "summary"))[:6]),
+            ("Fundraisers", Campaign.objects.filter(status="live").filter(m("title", "story"))[:6]),
+            ("News & stories", Post.objects.filter(is_published=True).filter(m("title", "title_bn", "excerpt", "body"))[:10]),
+            ("Documents", Publication.objects.filter(is_active=True).filter(m("title", "title_bn"))[:6]),
+            ("Pages", Page.objects.filter(is_published=True).filter(m("title", "title_bn", "body"))[:6]),
+        ]
+        results = [(label, list(items)) for label, items in results if items]
+    return render(request, "core/search.html", {"q": q, "results": results, "total": sum(len(i) for _, i in results)})
 
 
-def handler404(request, exception=None):
-    return render(request, "404.html", status=404)
+def present(request):
+    """Full-screen presentation for donor meetings, built live from the site's data."""
+    return render(request, "core/present.html", {
+        "nums": impact_numbers(), "programs": Program.objects.filter(is_active=True),
+        "groups": group_reach(), "featured": Project.objects.filter(is_published=True, status="ongoing")[:4],
+        "proposed": Project.objects.filter(is_published=True, status="proposed")[:3],
+        "registrations": Registration.objects.filter(is_active=True), "totals": giving_totals(),
+        "partners": Partner.objects.filter(is_active=True)[:18], "photos": _photos(8),
+        "fy": FinancialYear.objects.filter(is_active=True).first(),
+    })
 
 
 def set_language(request, code):
     nxt = request.GET.get("next") or request.META.get("HTTP_REFERER") or "/"
     if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
         nxt = "/"
-    response = redirect(nxt)
+    resp = redirect(nxt)
     if code in LANGS:
-        response.set_cookie(COOKIE, code, max_age=60 * 60 * 24 * 365, samesite="Lax")
-    return response
+        resp.set_cookie(COOKIE, code, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    return resp
 
 
-def impact(request):
-    projects = Project.objects.filter(is_published=True)
-    decades = {}
-    for p in projects:
-        if p.start_year:
-            d = f"{p.start_year // 10 * 10}s"
-            decades[d] = decades.get(d, 0) + 1
-    top = max(decades.values() or [1])
-    ctx = {
-        "bg": _bg(3),
-        "stats": Stat.objects.filter(is_active=True)[:4],
-        "theme_reach": theme_reach(),
-        "total_reach": projects.aggregate(t=Sum("beneficiary_count"))["t"] or 0,
-        "project_count": projects.count(),
-        "partner_count": Partner.objects.filter(is_active=True).count(),
-        "area_count": WorkArea.objects.filter(is_active=True).count(),
-        "decades": [(k, v, round(v * 100 / top)) for k, v in sorted(decades.items())],
-        "biggest": projects.exclude(beneficiary_count=None).order_by("-beneficiary_count")[:6],
-        "stories": Post.objects.filter(is_published=True, kind="story")[:3],
-        "testimonials": Testimonial.objects.filter(is_active=True)[:3],
-    }
-    return render(request, "core/impact.html", ctx)
+def handler404(request, exception=None):
+    return render(request, "404.html", status=404)
 
 
-def where_we_work(request):
-    return render(request, "core/where_we_work.html", {
-        "bg": _bg(8), "areas": WorkArea.objects.filter(is_active=True),
-        "current": Project.objects.filter(is_published=True, status="current"),
-    })
-
-
-def partners(request):
-    items = Partner.objects.filter(is_active=True)
-    groups = [(label, [p for p in items if p.kind == key]) for key, label in Partner.KINDS]
-    return render(request, "core/partners.html", {"bg": _bg(11), "groups": [g for g in groups if g[1]], "total": items.count()})
-
-
-def faq(request):
-    return render(request, "core/faq.html", {"bg": _bg(5), "faqs": FAQ.objects.filter(is_active=True)})
-
-
-def publications(request):
-    kind = request.GET.get("kind") or ""
-    qs = Publication.objects.filter(is_active=True)
-    if kind:
-        qs = qs.filter(kind=kind)
-    policy_pages = Page.objects.filter(is_published=True, menu="resources")
-    return render(request, "core/publications.html", {
-        "bg": _bg(6), "items": qs, "kinds": Publication.KINDS, "kind": kind,
-        "registrations": Registration.objects.filter(is_active=True), "policy_pages": policy_pages,
-    })
+def handler500(request):
+    return render(request, "500.html", status=500)

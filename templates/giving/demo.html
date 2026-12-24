@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Test checkout" %}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:560px">
+  <div class="panel" style="box-shadow:var(--sh2)">
+    <div class="note" style="margin-bottom:18px">{% icon 'info' 18 %}<span>{% t "Practice checkout — online payment keys are not set yet. No real money is taken. When SSLCommerz keys are added, donors go to the real payment page instead." %}</span></div>
+    <small class="muted">{% t "Donation ID" %}</small>
+    <h2 style="font-size:1.4rem">{{ d.donation_id }}</h2>
+    <p style="font-size:2.4rem;font-weight:800;color:var(--g8);margin:8px 0">৳{{ d.amount|num }}</p>
+    <p class="muted">{% t "For" %}: {{ d.target_label }}</p>
+    <form method="post" class="form">{% csrf_token %}
+      <div class="field"><label>{% t "Choose a payment method" %}</label>
+        <div class="grid g2" style="gap:8px">
+          {% for k, v in "bkash:bKash|nagad:Nagad|rocket:Rocket|card:Visa / Mastercard"|pairs %}
+          <label class="check" style="border:1.5px solid var(--line);border-radius:14px;padding:12px"><input type="radio" name="method" value="{{ k }}" {% if forloop.first %}checked{% endif %}><span>{{ v }}</span></label>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="btn btn--sun btn--lg btn--block" name="action" value="pay">{% icon 'lock' 18 %} {% t "Pay (test)" %}</button>
+      <button class="btn btn--line btn--block" name="action" value="cancel">{% t "Cancel" %}</button>
+    </form>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Programs" %}{% endblock %}
+{% block content %}
+{% t "Programs" as crumb %}{% t "Seven areas of work, one goal: a dignified life for everyone" as ttl %}{% t "Each program brings together projects, partners and community groups working on the same problem." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+<section class="section" style="padding-top:36px"><div class="wrap">
+  <div class="grid g2">
+    {% for r in reach %}{% with p=r.program %}
+    <a class="prog" href="{{ p.get_absolute_url }}" style="flex-direction:row;gap:18px;align-items:flex-start">
+      <span class="prog__ic t-{{ p.color }}" style="width:62px;height:62px">{% icon p.icon 28 %}</span>
+      <div style="flex:1">
+        {% if p.status != 'active' %}<span class="badge badge--sun" style="position:static;margin-bottom:8px">{{ p|choice:'status' }}</span>{% endif %}
+        <h3>{{ p|tr:'title' }}</h3>
+        <p style="margin:6px 0 12px">{{ p|tr:'summary' }}</p>
+        {% if r.total %}<div class="progress"><span data-p="{{ r.pct }}"></span></div><div class="raise"><span><b>{{ r.total|num }}</b> {% t "people reached" %}</span><span>{{ r.n|num }} {% t "projects" %}</span></div>
+        {% else %}<span class="link">{% t "See the plan" %} {% icon 'arrow' 16 %}</span>{% endif %}
+      </div>
+    </a>
+    {% endwith %}{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

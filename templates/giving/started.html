@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Fundraiser received" %}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:640px"><div class="panel center" style="padding:40px 28px;box-shadow:var(--sh2)">
+  <div class="empty" style="border:0;padding:0;background:none"><span class="ei">{% icon 'check' 30 %}</span></div>
+  <h1 style="font-size:1.8rem">{% t "Thank you — we received your fundraiser" %}</h1>
+  <p class="lede" style="margin:12px auto">{% t "Our team will call you within 2–3 working days to verify it. Keep this private link to see your page:" %}</p>
+  <p><a href="{{ c.get_absolute_url }}?t={{ c.token }}"><b>{{ request.scheme }}://{{ request.get_host }}{{ c.get_absolute_url }}?t={{ c.token }}</b></a></p>
+  <a class="btn btn--green" href="{% url 'core:home' %}" style="margin-top:14px">{% t "Back to home" %}</a>
+</div></div></section>
+{% endblock %}

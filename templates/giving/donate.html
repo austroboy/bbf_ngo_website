@@ -1,0 +1,197 @@
+{% extends "base.html" %}{% load static bbf %}
+{% block title %}{% t "Donate" %} — {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}
+{% block head %}<style>
+.give { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(20px, 3vw, 36px); align-items: start; }
+.step { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 2.6vw, 28px); margin-bottom: 18px; }
+.step__h { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+.step__n { width: 34px; height: 34px; border-radius: 50%; background: var(--g7); color: #fff; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+.step__h h2 { font-size: 1.25rem; }
+.causes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.cause { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 8px 14px; font-weight: 600; font-size: .9rem; cursor: pointer; color: var(--ink2); }
+.cause.on { background: var(--g7); border-color: var(--g7); color: #fff; }
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.opt { text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 18px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, background .15s, box-shadow .15s; min-height: 118px; }
+.opt:hover { border-color: var(--g5); }
+.opt.on { border-color: var(--g7); background: var(--g0); box-shadow: inset 0 0 0 1px var(--g7); }
+.opt .oi { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--g1); color: var(--g7); }
+.opt b { font-size: 1.3rem; letter-spacing: -.02em; }
+.opt span { font-size: .88rem; color: var(--ink2); line-height: 1.4; }
+.opt.hide { display: none; }
+.any { display: flex; align-items: center; gap: 8px; border: 1.5px dashed var(--g2); border-radius: 18px; padding: 12px 16px; margin-top: 10px; background: var(--g0); }
+.any b { font-size: 1.3rem; color: var(--g7); }
+.any input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 1.3rem; font-weight: 800; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg label { border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.seg input { margin-top: 4px; accent-color: var(--g7); }
+.seg label:has(input:checked) { border-color: var(--g7); background: var(--g0); }
+.seg b { display: block; }
+.seg small { color: var(--ink3); font-size: .84rem; }
+.methods { display: flex; flex-wrap: wrap; gap: 8px; }
+.method { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: .88rem; }
+.method i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.sum { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: var(--sh2); }
+.sum__amt { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; color: var(--g8); line-height: 1.1; }
+.sum dl { margin: 14px 0; display: grid; gap: 8px; }
+.sum dl div { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
+.sum dt { color: var(--ink3); }
+.sum dd { margin: 0; font-weight: 700; text-align: right; }
+.journey { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; font-size: .88rem; color: var(--ink2); }
+.journey li { display: flex; gap: 10px; align-items: center; }
+.journey span { width: 24px; height: 24px; border-radius: 50%; background: var(--g1); color: var(--g7); display: grid; place-items: center; font-weight: 800; font-size: .75rem; flex-shrink: 0; }
+.target { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--sun0); border: 1px solid var(--sun1); margin-bottom: 14px; }
+.target img, .target .ph { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+#details-box { display: none; margin-top: 14px; }
+#details-box.on { display: grid; }
+@media (max-width: 960px) { .give { grid-template-columns: 1fr; } .opts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .opts { grid-template-columns: 1fr 1fr; gap: 8px; } .opt { min-height: 104px; padding: 12px; } .opt b { font-size: 1.15rem; } }
+</style>{% endblock %}
+{% block content %}
+{% t "Donate" as crumb %}{% t "Give with confidence" as ttl %}{% t "Choose what to support, pay safely, and follow your gift with its Donation ID." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+
+<section class="section" style="padding-top:32px">
+  <form class="wrap give" method="post" id="give" novalidate>{% csrf_token %}
+    <div>
+      {% if form.errors %}<div class="note" style="margin-bottom:16px">{% icon 'info' 18 %}<span>{% t "Please check the highlighted fields below." %}{% if form.amount.errors %} {% t "Amount" %}: {{ form.amount.errors|join:" " }}{% endif %}</span></div>{% endif %}
+
+      <div class="step">
+        <div class="step__h"><span class="step__n">{{ 1|num }}</span><h2>{% t "Choose an amount and a cause" %}</h2></div>
+        {% if preset_campaign or preset_project %}
+          {% with tgt=preset_campaign|default:preset_project %}
+          <div class="target">{% include "partials/img.html" with src=tgt.img_src alt="" %}<div><small class="muted">{% t "You are giving to" %}</small><b style="display:block">{{ tgt|tr:'title' }}</b></div></div>
+          {% endwith %}
+        {% endif %}
+        {% if not preset_campaign and not preset_project %}
+        <div class="causes" role="group" aria-label="{% t 'Causes' %}">
+          <button type="button" class="cause on" data-cause="">{% t "All" %}</button>
+          {% for p in programs %}<button type="button" class="cause" data-cause="{{ p.pk }}">{{ p|tr:'title' }}</button>{% endfor %}
+        </div>
+        <div class="opts">
+          {% for o in options %}
+          <button type="button" class="opt" data-amount="{{ o.amount }}" data-option="{{ o.pk }}" data-program="{{ o.program_id|default:'' }}" data-label="{{ o|tr:'title' }}">
+            <span class="oi">{% icon o.icon 18 %}</span><b>৳{{ o.amount|num }}</b><span>{{ o|tr:'title' }}</span>
+          </button>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="amounts">{% for v in "500,1000,2000,5000"|split %}<button class="amt opt" style="min-height:54px" type="button" data-amount="{{ v }}">৳{{ v|num }}</button>{% endfor %}</div>
+        {% endif %}
+        <label class="any" for="id_amount"><b>৳</b><input id="id_amount" name="amount" inputmode="numeric" pattern="[0-9]*" placeholder="{% t 'Or type any amount' %}" value="{{ form.amount.value|default:'' }}" aria-label="{% t 'Amount in taka' %}"></label>
+        {% if form.amount.errors %}<p class="err">{{ form.amount.errors|join:" " }}</p>{% endif %}
+        <input type="hidden" name="option" value="{{ preset.option }}">
+        <input type="hidden" name="program" value="{{ preset.program }}">
+        <input type="hidden" name="project" value="{{ preset.project }}">
+        <input type="hidden" name="campaign" value="{{ preset.campaign }}">
+      </div>
+
+      <div class="step">
+        <div class="step__h"><span class="step__n">{{ 2|num }}</span><h2>{% t "How often?" %}</h2></div>
+        <div class="seg">
+          <label><input type="radio" name="frequency" value="once" {% if form.frequency.value != 'monthly' %}checked{% endif %}><span><b>{% t "One time" %}</b><small>{% t "Give once, whenever you like." %}</small></span></label>
+          <label><input type="radio" name="frequency" value="monthly" {% if form.frequency.value == 'monthly' %}checked{% endif %}><span><b>{% t "Every month" %}</b><small>{% t "We email a reminder each month. Stop any time." %}</small></span></label>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step__h"><span class="step__n">{{ 3|num }}</span><h2>{% t "Your details" %} <span class="muted small">({% t "optional" %})</span></h2></div>
+        <label class="check"><input type="checkbox" name="give_info" id="give_info" {% if form.give_info.value %}checked{% endif %}><span>{% t "I want to give my details — to get a receipt by email" %}</span></label>
+        <p class="muted small" style="margin:6px 0 0 30px">{% t "If you don't, your gift stays anonymous. You will still see your Donation ID on screen." %}</p>
+        <div id="details-box" class="form {% if form.give_info.value %}on{% endif %}">
+          <div class="row2">
+            <div class="field"><label for="id_name">{% t "Your name" %}</label><input id="id_name" name="name" value="{{ form.name.value|default:'' }}" autocomplete="name">{% if form.name.errors %}<p class="err">{{ form.name.errors|join:" " }}</p>{% endif %}</div>
+            <div class="field"><label for="id_phone">{% t "Mobile number" %}</label><input id="id_phone" name="phone" value="{{ form.phone.value|default:'' }}" inputmode="tel" autocomplete="tel"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="id_email">{% t "Email (for receipt)" %}</label><input id="id_email" type="email" name="email" value="{{ form.email.value|default:'' }}" autocomplete="email">{% if form.email.errors %}<p class="err">{{ form.email.errors|join:" " }}</p>{% endif %}</div>
+            <div class="field"><label for="id_country">{% t "Country" %}</label><input id="id_country" name="country" value="{{ form.country.value|default:'Bangladesh' }}" autocomplete="country-name"></div>
+          </div>
+          <label class="check"><input type="checkbox" name="show_on_wall" {% if form.show_on_wall.value %}checked{% endif %}><span>{% t "Show my name on the donor appreciation wall" %}</span></label>
+        </div>
+        <div class="field" style="margin-top:14px"><label for="id_message">{% t "A message for BBF" %} <span class="opt">({% t "optional" %})</span></label><textarea id="id_message" name="message" rows="2" maxlength="500">{{ form.message.value|default:'' }}</textarea></div>
+        <input type="text" name="website" class="sr" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="step">
+        <div class="step__h"><span class="step__n">{{ 4|num }}</span><h2>{% t "Pay safely" %}</h2></div>
+        <p class="muted small" style="margin-top:-6px">{% t "On the next screen, choose any of these. The payment page is run by SSLCommerz, Bangladesh's licensed payment gateway." %}</p>
+        <div class="methods">
+          <span class="method"><i style="background:#e2136e"></i>bKash</span><span class="method"><i style="background:#f6921e"></i>Nagad</span><span class="method"><i style="background:#8c3494"></i>Rocket</span><span class="method"><i style="background:#0e9f57"></i>Upay</span>
+          <span class="method">{% icon 'card' 16 %} Visa</span><span class="method">{% icon 'card' 16 %} Mastercard</span><span class="method">{% icon 'card' 16 %} Amex</span><span class="method">{% icon 'bank' 16 %} {% t "Internet banking" %}</span>
+        </div>
+        {% if not live %}<div class="note" style="margin-top:14px">{% icon 'info' 18 %}<span>{% t "Test mode: online payment keys are not set yet, so this runs a practice checkout. No real money is taken." %}</span></div>{% endif %}
+      </div>
+    </div>
+
+    <aside class="sticky">
+      <div class="sum">
+        <small class="muted">{% t "Your gift" %}</small>
+        <div class="sum__amt">৳<span id="s-amt">{{ form.amount.value|default:'0' }}</span></div>
+        <dl>
+          <div><dt>{% t "For" %}</dt><dd id="s-for">{% if preset_campaign %}{{ preset_campaign|tr:'title'|truncatechars:40 }}{% elif preset_project %}{{ preset_project|tr:'title'|truncatechars:40 }}{% else %}{% t "Where it is needed most" %}{% endif %}</dd></div>
+          <div><dt>{% t "How often" %}</dt><dd id="s-freq">{% t "One time" %}</dd></div>
+        </dl>
+        <button class="btn btn--sun btn--block btn--lg" type="submit" id="give-btn">{% icon 'lock' 18 %} {% t "Donate now" %}</button>
+        <p class="small muted center" style="margin:10px 0 0">{% t "Secure checkout. We never see your card or PIN." %}</p>
+        <ol class="journey">
+          <li><span>{{ 1|num }}</span>{% t "You get a Donation ID and receipt" %}</li>
+          <li><span>{{ 2|num }}</span>{% t "We assign it to a project" %}</li>
+          <li><span>{{ 3|num }}</span>{% t "You see the work and the spending" %}</li>
+        </ol>
+      </div>
+      {% if site.bank_details %}
+      <details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">{% icon 'bank' 17 %} {% t "Prefer bank transfer?" %}</summary><div class="prose small" style="margin-top:10px">{{ site|tr:'bank_details'|markup }}</div></details>
+      {% endif %}
+      {% if wall %}
+      <div class="panel" style="margin-top:14px">
+        <h4 style="margin-bottom:10px">{% icon 'heart' 16 %} {% t "Recent supporters" %}</h4>
+        <div class="grid" style="gap:8px">{% for d in wall %}<div style="display:flex;justify-content:space-between;gap:10px;font-size:.9rem"><span><b>{{ d.name }}</b><br><small class="muted">{{ d.target_label|truncatechars:34 }}</small></span><b style="color:var(--g7)">৳{{ d.amount|num }}</b></div>{% endfor %}</div>
+      </div>
+      {% endif %}
+    </aside>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  const f = document.getElementById("give"), amt = document.getElementById("id_amount");
+  const bn = document.documentElement.lang === "bn";
+  const dig = s => bn ? String(s).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]) : String(s);
+  const fmt = n => dig((+n || 0).toLocaleString("en-US"));
+  const sAmt = document.getElementById("s-amt"), sFor = document.getElementById("s-for"), sFreq = document.getElementById("s-freq");
+  const defaultFor = sFor.textContent, btn = document.getElementById("give-btn"), btnTxt = btn.innerHTML;
+  const opts = [...f.querySelectorAll(".opt")];
+  const set = (n, v) => { const i = f.querySelector('[name="' + n + '"]'); if (i) i.value = v; };
+  const update = () => {
+    const v = parseInt(amt.value, 10) || 0;
+    sAmt.textContent = fmt(v);
+    btn.innerHTML = v ? btnTxt.replace(/(<\/svg>)\s*.*$/, "$1 " + (bn ? "৳" + fmt(v) + " দান করুন" : "Donate ৳" + fmt(v))) : btnTxt;
+    const m = f.querySelector('[name="frequency"]:checked');
+    sFreq.textContent = m && m.value === "monthly" ? (bn ? "প্রতি মাসে" : "Every month") : (bn ? "একবার" : "One time");
+  };
+  opts.forEach(o => o.addEventListener("click", () => {
+    opts.forEach(x => x.classList.remove("on")); o.classList.add("on");
+    amt.value = o.dataset.amount;
+    if (o.dataset.option) { set("option", o.dataset.option); set("program", o.dataset.program || ""); sFor.textContent = o.dataset.label; }
+    update();
+  }));
+  amt.addEventListener("input", () => { amt.value = amt.value.replace(/[^\d]/g, ""); opts.forEach(x => x.classList.remove("on")); set("option", ""); if (!f.querySelector('[name="campaign"]').value && !f.querySelector('[name="project"]').value) sFor.textContent = defaultFor; update(); });
+  f.querySelectorAll(".cause").forEach(c => c.addEventListener("click", () => {
+    f.querySelectorAll(".cause").forEach(x => x.classList.remove("on")); c.classList.add("on");
+    const id = c.dataset.cause;
+    opts.forEach(o => o.classList.toggle("hide", !!id && o.dataset.program !== id));
+    set("program", id); set("option", "");
+    sFor.textContent = id ? c.textContent : defaultFor;
+  }));
+  f.querySelectorAll('[name="frequency"]').forEach(r => r.addEventListener("change", update));
+  const gi = document.getElementById("give_info"), box = document.getElementById("details-box");
+  gi.addEventListener("change", () => box.classList.toggle("on", gi.checked));
+  // preselect from URL
+  const pre = new URLSearchParams(location.search);
+  const po = pre.get("option") && opts.find(o => o.dataset.option === pre.get("option"));
+  if (po) po.click();
+  else if (pre.get("program")) { const c = f.querySelector('.cause[data-cause="' + pre.get("program") + '"]'); c && c.click(); }
+  if (!amt.value && !po) { const first = opts.find(o => !o.classList.contains("hide")); }
+  f.addEventListener("submit", e => { if (!(parseInt(amt.value, 10) >= 10)) { e.preventDefault(); amt.focus(); amt.closest(".any").style.borderColor = "var(--coral)"; } else { btn.disabled = true; } });
+  update();
+})();
+</script>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{{ p|tr:'title' }}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<a href="{% url 'core:programs' %}">{% t "Programs" %}</a>{% icon 'chevron-r' 14 %}<span>{{ p|tr:'title' }}</span></nav>
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px"><span class="prog__ic t-{{ p.color }}" style="width:64px;height:64px">{% icon p.icon 30 %}</span>{% if p.status != 'active' %}<span class="badge badge--sun">{{ p|choice:'status' }}</span>{% endif %}</div>
+  <h1>{{ p|tr:'title' }}</h1>
+  <p class="lede">{{ p|tr:'summary' }}</p>
+  <div class="hero__cta" style="margin-top:20px"><a class="btn btn--sun" href="{% url 'giving:donate' %}?program={{ p.pk }}">{% icon 'heart' 17 %} {% t "Support this program" %}</a>{% if reach %}<span class="badge" style="font-size:.9rem;padding:8px 14px">{% icon 'users' 15 %} {{ reach|num }} {% t "people reached" %}</span>{% endif %}</div>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap detail">
+  <div>
+    {% if p.img_src %}<div class="hero-img">{% include "partials/img.html" with src=p.img_src alt="" %}</div>{% endif %}
+    {% if p.body %}<div class="prose">{{ p|tr:'body'|markup }}</div>{% endif %}
+    {% if ongoing %}<h2 style="font-size:1.5rem;margin:36px 0 16px">{% t "Ongoing projects" %}</h2><div class="grid g2">{% for p in ongoing %}{% include "partials/project_card.html" %}{% endfor %}</div>{% endif %}
+    {% if proposed %}<h2 style="font-size:1.5rem;margin:36px 0 16px">{% t "Seeking support" %}</h2><div class="grid g2">{% for p in proposed %}{% include "partials/project_card.html" %}{% endfor %}</div>{% endif %}
+    {% if completed %}<h2 style="font-size:1.5rem;margin:36px 0 16px">{% t "Completed projects" %}</h2><div class="grid g2">{% for p in completed %}{% include "partials/project_card.html" %}{% endfor %}</div>{% endif %}
+  </div>
+  <aside class="sticky">
+    {% if p.who %}<div class="panel" style="margin-bottom:14px"><h4>{% icon 'users' 17 %} {% t "Who it serves" %}</h4><p class="small" style="margin:6px 0 0">{{ p|tr:'who' }}</p></div>{% endif %}
+    {% if options %}<div class="panel"><h4 style="margin-bottom:10px">{% t "Ways to give" %}</h4><div class="grid" style="gap:8px">{% for o in options %}<a class="fact" href="{% url 'giving:donate' %}?option={{ o.pk }}" style="color:var(--ink)"><span class="fi">{% icon o.icon 17 %}</span><div><b>৳{{ o.amount|num }}</b><small style="font-weight:500">{{ o|tr:'title' }}</small></div></a>{% endfor %}</div></div>{% endif %}
+    <div class="panel" style="margin-top:14px"><h4 style="margin-bottom:10px">{% t "Other programs" %}</h4>{% for o in others %}<a class="link" style="display:flex;padding:6px 0" href="{{ o.get_absolute_url }}">{% icon o.icon 16 %} {{ o|tr:'title' }}</a>{% endfor %}</div>
+  </aside>
+</div></section>
+{% endblock %}

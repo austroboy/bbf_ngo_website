@@ -1,282 +1,208 @@
 {% extends "base.html" %}{% load static bbf %}
-{% block title %}{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %} — {{ site|tr:'tagline'|truncatechars:70 }}{% endblock %}
+{% block title %}{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %} — {{ site|tr:'tagline' }}{% endblock %}
 {% block content %}
 
 <section class="hero">
-  <div class="hero__slides" aria-hidden="true">
-    {% if site.hero_src %}<div class="hero__slide" style="background-image:url('{{ site.hero_src }}')"></div>{% endif %}
-    {% for s in slides %}{% if s.img_src %}<div class="hero__slide" style="background-image:url('{{ s.img_src }}')"></div>{% endif %}{% endfor %}
-  </div>
-  <div class="hero__shade"></div>
-  <div class="hero__glow"></div>
-  <div class="wrap hero__inner">
-    <div class="hero__content">
-      <span class="chip"><span class="sun-dot"></span>{% if is_bn %}{% bn_year site.founded_year %} সাল থেকে চট্টগ্রামের মানুষের পাশে{% else %}Serving Chattogram since {{ site.founded_year }}{% endif %}</span>
+  <div class="wrap">
+    <div>
+      <span class="chip"><span class="chip__dot">{% icon 'verified' 14 %}</span>{% if is_bn %}{% bn_year site.founded_year %} সাল থেকে চট্টগ্রামে, সরকার নিবন্ধিত{% else %}Registered non-profit, serving Chattogram since {{ site.founded_year }}{% endif %}</span>
       <h1>{{ site|tr:'hero_title' }}</h1>
       <p class="lede">{{ site|tr:'hero_text' }}</p>
       <div class="hero__cta">
-        <a class="btn btn--gold" href="{% url 'core:get_involved' %}">{% icon 'heart' 18 %} {% t "Support our work" %}</a>
-        <a class="btn btn--glass" href="{% url 'projects:list' %}">{% t "Explore our projects" %} {% icon 'arrow' 18 %}</a>
+        <a class="btn btn--sun btn--lg" href="{% url 'giving:donate' %}">{% icon 'heart' 19 %} {% t "Donate now" %}</a>
+        <a class="btn btn--line btn--lg" href="{% url 'core:projects' %}">{% t "See our work" %} {% icon 'arrow' 18 %}</a>
+      </div>
+      <div class="trustrow">
+        <span>{% icon 'shield' 17 %} {% t "Reg. no." %} {{ "1829"|ltext }} ({% t "NGO Affairs Bureau" %})</span>
+        <span>{% icon 'track' 17 %} {% t "Track every gift" %}</span>
+        <span>{% icon 'lock' 17 %} {% t "Secure payment" %}</span>
       </div>
     </div>
-    {% if slides %}
-    <aside class="now" aria-label="{% t 'In the field now' %}">
-      <div class="now__img">{% for s in slides %}<img src="{{ s.img_src }}" alt="" data-title="{{ s|tr:'title' }}" class="{% if forloop.first %}is-on{% endif %}">{% endfor %}</div>
-      <div class="now__label">{% t "In the field now" %}</div>
-      <p class="now__title">{{ slides.0|tr:'title' }}</p>
-      <div class="now__dots">{% for s in slides %}<button type="button" class="{% if forloop.first %}is-on{% endif %}" aria-label="{{ forloop.counter }}"></button>{% endfor %}</div>
-    </aside>
+    <div class="hero__art">
+      <div class="hero__photo">{% include "partials/img.html" with src=site.hero_src|default:photos.0 alt="" loading="eager" %}</div>
+      <div class="float float--a"><span class="fi">{% icon 'users' 22 %}</span><div><b>{{ nums.reach|num }}+</b><small>{% t "people reached by our projects" %}</small></div></div>
+      <div class="float float--b"><span class="fi">{% icon 'heart' 22 %}</span><div><b>৳{{ totals.total|num }}</b><small>{% t "given online — every taka reported" %}</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="intents-wrap">
+  <div class="wrap">
+    <div class="intents">
+      <h2>{% t "What would you like to do?" %}</h2>
+      <p>{% t "Tap one. Everything is one or two steps away." %}</p>
+      <div class="intent-grid">
+        <a class="intent" href="{% url 'giving:donate' %}"><span class="intent__ic c-sun">{% icon 'heart' 28 %}</span><b>{% t "I want to help" %}</b><small>{% if is_bn %}Donate{% else %}সহযোগিতা করতে চাই{% endif %}</small></a>
+        <a class="intent" href="{% url 'core:projects' %}"><span class="intent__ic c-green">{% icon 'eye' 28 %}</span><b>{% t "See our work" %}</b><small>{% if is_bn %}Our work{% else %}কাজ দেখতে চাই{% endif %}</small></a>
+        <a class="intent" href="{% url 'core:transparency' %}"><span class="intent__ic c-sky">{% icon 'shield' 28 %}</span><b>{% t "Check our trust" %}</b><small>{% if is_bn %}Transparency{% else %}বিশ্বাস যাচাই করুন{% endif %}</small></a>
+        <a class="intent" href="{% url 'giving:track' %}"><span class="intent__ic c-teal">{% icon 'track' 28 %}</span><b>{% t "Track my donation" %}</b><small>{% if is_bn %}Track donation{% else %}অনুদান ট্র্যাক করুন{% endif %}</small></a>
+        <a class="intent" href="{% url 'core:partners' %}"><span class="intent__ic c-lilac">{% icon 'handshake' 28 %}</span><b>{% t "Become a partner" %}</b><small>{% if is_bn %}Partner with us{% else %}অংশীদার হতে চাই{% endif %}</small></a>
+        <a class="intent" href="#" data-alok><span class="intent__ic c-coral"><img src="{% static 'img/alok-avatar.png' %}" alt="" style="width:40px;filter:brightness(0) invert(1)"></span><b>{% t "Ask a question" %}</b><small>{% if is_bn %}Ask ALOK{% else %}প্রশ্ন করুন{% endif %}</small></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="nums">
+      <div class="num"><b>{{ nums.reach|num }}</b><span>{% t "people reached by our projects" %}</span></div>
+      <div class="num"><b>{{ nums.projects|num }}</b><span>{% t "projects delivered and running" %}</span></div>
+      <div class="num"><b>{{ nums.partners|num }}</b><span>{% t "donors and partners have worked with us" %}</span></div>
+      <div class="num"><b>{{ nums.years|num }}</b><span>{% t "years in Chattogram's communities" %}</span></div>
+    </div>
+    <p class="source">{% icon 'info' 14 %} {% t "Source: BBF project records" %}{% if nums.first_year %}, {% bn_year nums.first_year %}–{% bn_year now_year %}{% endif %}. <a href="{% url 'core:impact' %}">{% t "See how we count" %}</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker">{% icon 'compass' 16 %} {% t "Programs" %}</span><h2>{% t "Where we focus" %}</h2><p>{% t "Seven areas of work — from children's schooling to clean energy for communities." %}</p></div><a class="btn btn--line" href="{% url 'core:programs' %}">{% t "All programs" %} {% icon 'arrow' 17 %}</a></div>
+    <div class="grid g4">
+      {% for p in programs %}
+      <a class="prog" href="{{ p.get_absolute_url }}">
+        <span class="prog__ic t-{{ p.color }}">{% icon p.icon 26 %}</span>
+        {% if p.status != 'active' %}<span class="badge badge--sun">{{ p|choice:'status' }}</span>{% endif %}
+        <h3>{{ p|tr:'title' }}</h3>
+        <p>{{ p|tr:'summary'|truncatewords:18 }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="quick">
+      <div style="position:relative;z-index:1">
+        <span class="kicker" style="background:rgba(255,255,255,.1);color:var(--sun)">{% icon 'heart' 16 %} {% t "Give in 1 minute" %}</span>
+        <h2>{% t "Even a small gift changes a day." %}</h2>
+        <p>{% t "Pick an amount, choose a cause, pay with bKash, Nagad, card or bank. You get a receipt and a Donation ID to follow your gift." %}</p>
+        <ul class="ticks" style="margin-top:18px;color:#e7f3ec"><li>{% t "No account needed" %}</li><li>{% t "Give anonymously if you wish" %}</li><li>{% t "See where the money went" %}</li></ul>
+      </div>
+      <form class="quick__box" action="{% url 'giving:donate' %}" method="get" data-quick>
+        <b style="display:block;margin-bottom:12px">{% t "How much would you like to give?" %}</b>
+        <div class="amounts">{% for v in "500,1000,2000,5000"|split %}<button class="amt {% if forloop.counter == 2 %}on{% endif %}" type="button" data-v="{{ v }}">৳{{ v|num }}</button>{% endfor %}</div>
+        <input type="hidden" name="amount" value="1000">
+        <div class="field" style="margin-top:14px"><label for="q-prog">{% t "For" %}</label>
+          <select id="q-prog" name="program"><option value="">{% t "Where it is needed most" %}</option>{% for p in programs %}<option value="{{ p.pk }}">{{ p|tr:'title' }}</option>{% endfor %}</select></div>
+        <button class="btn btn--sun btn--block btn--lg" style="margin-top:14px" type="submit">{% t "Continue" %} {% icon 'arrow' 18 %}</button>
+        <p class="small muted center" style="margin:10px 0 0">{% icon 'lock' 13 %} {% t "Secure payment through SSLCommerz" %}</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker">{% icon 'quote' 16 %} {% t "Voices" %}</span><h2>{% t "The people at the heart of our work" %}</h2><p>{% t "Children, women, young people and persons with disabilities — in their own words." %}</p></div><a class="btn btn--line" href="{% url 'core:voices' %}">{% t "Hear their voices" %} {% icon 'arrow' 17 %}</a></div>
+    <div class="vg">
+      {% for g in voice_groups %}
+      <a class="vgc" href="{% url 'core:voices' %}?group={{ g.key }}">
+        <span class="prog__ic {% cycle 't-sun' 't-coral' 't-sky' 't-lilac' %}">{% icon g.icon 26 %}</span>
+        <h3>{{ g.label|t }}</h3>
+        <p>{{ g.text|t }}</p>
+        <div class="foot"><span>{{ g.projects|num }} {% t "projects" %}</span>{% if g.voices %}<span>{{ g.voices|num }} {% t "voices" %}</span>{% endif %}</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% if voices %}
+    <div class="grid g3" style="margin-top:20px">
+      {% for v in voices|slice:":3" %}<figure class="voice" style="margin:0"><blockquote>{{ v|tr:'quote' }}</blockquote><figcaption class="who">{% if v.img_src %}<img class="avatar" src="{{ v.img_src }}" alt="">{% else %}<span class="avatar">{{ v.name|initials }}</span>{% endif %}<div><b>{{ v|tr:'name' }}{% if v.age %}, {{ v.age|num }}{% endif %}</b><small>{{ v|choice:'group' }}{% if v.location %} · {{ v|tr:'location' }}{% endif %}</small></div></figcaption></figure>{% endfor %}
+    </div>
     {% endif %}
   </div>
 </section>
 
-{% if stats %}
-<div class="stats-wrap"><div class="wrap">
-  <div class="stats" data-reveal>
-    {% for s in stats %}
-    <div class="stat">
-      <span class="stat__icon">{% cycle 'globe' 'folder' 'users' 'leaf' as sic silent %}{% icon sic 26 %}</span>
-      <div><div class="stat__num"><span data-count="{{ s.value }}">{{ s.value|num }}</span>{{ s.suffix|t }}</div><div class="stat__label">{{ s|tr:'label' }}</div></div>
-    </div>
-    {% endfor %}
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker">{% icon 'folder' 16 %} {% t "Projects" %}</span><h2>{% t "Working right now" %}</h2></div><a class="btn btn--line" href="{% url 'core:projects' %}">{% t "All projects" %} {% icon 'arrow' 17 %}</a></div>
+    <div class="grid g3">{% for p in featured %}{% include "partials/project_card.html" %}{% endfor %}</div>
+    {% if proposed %}
+    <div class="head" style="margin-top:56px"><div><span class="kicker" style="background:var(--sun1);color:#8a5a00">{% icon 'sparkle' 16 %} {% t "Seeking support" %}</span><h2>{% t "What we want to do next" %}</h2><p>{% t "Planned projects waiting for funding. You can give any amount, or fund a whole project." %}</p></div><a class="btn btn--line" href="{% url 'core:projects' %}?status=proposed">{% t "All proposals" %} {% icon 'arrow' 17 %}</a></div>
+    <div class="grid g3">{% for p in proposed %}{% include "partials/project_card.html" %}{% endfor %}</div>
+    {% endif %}
   </div>
-</div></div>
-{% endif %}
+</section>
 
 <section class="section">
-  <div class="wrap about">
-    <div class="collage" data-reveal>
-      <span class="collage__ring"></span>
-      <div class="collage__main">{% with ph=photos.1 %}{% include "partials/img.html" with src=ph.img_src|default:site.hero_src alt="" %}{% endwith %}</div>
-      <div class="collage__small">{% with ph=photos.3 %}{% include "partials/img.html" with src=ph.img_src alt="" %}{% endwith %}</div>
-      <div class="collage__badge"><span class="sun-dot"></span><div><b>{{ now_year|add:-2001|num }}+</b><span>{% t "years beside communities" %}</span></div></div>
-    </div>
-    <div data-reveal style="--d:120ms">
-      <span class="eyebrow">{% t "Who we are" %}</span>
-      <h2>{% t "Local roots, rights-based work, lasting change." %}</h2>
-      <p class="lede" style="margin-top:18px">{{ site|tr:'about_short' }}</p>
-      <div class="vm">
-        <div class="vm__card"><span class="ic">{% icon 'star' 22 %}</span><h4>{% t "Our vision" %}</h4><p>{{ site|tr:'vision' }}</p></div>
-        <div class="vm__card"><span class="ic">{% icon 'target' 22 %}</span><h4>{% t "Our mission" %}</h4><p>{{ site|tr:'mission' }}</p></div>
+  <div class="wrap">
+    <div class="head"><div><span class="kicker">{% icon 'gift' 16 %} {% t "Fundraisers" %}</span><h2>{% t "Raise money for someone you care about" %}</h2><p>{% t "Anyone can start a fundraiser — for treatment, schooling, flood relief or a community need. BBF checks every one before it goes live, receives the money and pays the beneficiary." %}</p></div><a class="btn btn--green" href="{% url 'giving:start' %}">{% icon 'plus' 17 %} {% t "Start a fundraiser" %}</a></div>
+    {% if campaigns %}<div class="grid g3">{% for c in campaigns %}{% include "partials/campaign_card.html" %}{% endfor %}</div>
+    {% else %}<div class="grid g3">
+      <div class="panel"><span class="prog__ic t-green">{% icon 'file' 24 %}</span><h3 style="margin-top:12px">{% t "1. Tell the story" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Who needs help, why, and how much. Add a photo and a supporting document." %}</p></div>
+      <div class="panel"><span class="prog__ic t-sky">{% icon 'verified' 24 %}</span><h3 style="margin-top:12px">{% t "2. BBF verifies" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Our team checks the facts, usually within 2–3 working days." %}</p></div>
+      <div class="panel"><span class="prog__ic t-sun">{% icon 'heart' 24 %}</span><h3 style="margin-top:12px">{% t "3. People give" %}</h3><p class="muted small" style="margin:6px 0 0">{% t "Share the link. Every gift is tracked, and BBF pays the beneficiary." %}</p></div>
+    </div>{% endif %}
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="wrap trust">
+    <div>
+      <span class="kicker">{% icon 'shield' 16 %} {% t "Transparency" %}</span>
+      <h2>{% t "Your money, your impact, your right to know." %}</h2>
+      <p class="lede" style="margin-top:14px">{% t "We publish what comes in, where it goes and what it achieved — in simple words, with documents for experts." %}</p>
+      <div class="trust-nums" style="margin:24px 0">
+        <div class="tn"><b>৳{{ totals.total|num }}</b><span>{% t "received online" %}</span></div>
+        <div class="tn"><b>৳{{ totals.allocated|num }}</b><span>{% t "already assigned to projects" %}</span></div>
+        <div class="tn"><b>{{ totals.count|num }}</b><span>{% t "online gifts" %}</span></div>
       </div>
-      <a class="btn btn--green" href="{% url 'core:about' %}">{% t "Read our story" %} {% icon 'arrow' 18 %}</a>
+      {% if fy %}<p class="muted small">{% t "Financial year" %} {{ fy.label|ltext }}: {% t "income" %} ৳{{ fy.income|num }} · {% t "spent" %} ৳{{ fy.expenditure|num }}{% if fy.audited %} ({% t "audited" %}){% endif %}</p>{% endif %}
+      <a class="btn btn--green" href="{% url 'core:transparency' %}">{% t "Open the transparency centre" %} {% icon 'arrow' 17 %}</a>
     </div>
-  </div>
-</section>
-
-{% if strategies %}
-<section class="section section--white">
-  <div class="wrap">
-    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "What we do" %}</span><h2>{% t "Five areas of work, one goal: dignity for all" %}</h2><p>{% t "Our strategic plan puts resources where marginalised people face the hardest barriers." %}</p></div></div>
-    <div class="areas">
-      {% for s in strategies %}
-      <article class="area" data-reveal style="--d:{{ forloop.counter0 }}00ms">
-        <span class="area__icon">{% icon s.icon 28 %}</span>
-        <h3>{{ s|tr:'title' }}</h3>
-        <p>{{ s|tr:'summary' }}</p>
-        <div class="tags">{% for pr in s|trlines:'related_projects'|slice:":4" %}<span class="tag">{{ pr }}</span>{% endfor %}</div>
-      </article>
-      {% endfor %}
-      <a class="area area--cta" href="{% url 'core:what_we_do' %}" data-reveal style="--d:500ms">
-        <span class="area__icon" style="color:var(--g-700)">{% icon 'compass' 28 %}</span>
-        <div><h3>{% t "See how we work" %}</h3><p>{% t "Objectives, approaches and the projects behind each area." %}</p><span class="btn btn--gold btn--sm">{% t "Learn more" %} {% icon 'arrow' 16 %}</span></div>
-      </a>
-    </div>
-  </div>
-</section>
-{% endif %}
-
-
-<section class="section section--mint">
-  <div class="wrap">
-    <div class="head head--center" data-reveal><div><span class="eyebrow">{% t "How we work" %}</span><h2>{% t "From a courtyard meeting to lasting change" %}</h2><p>{% t "Every BBF project follows the same five steps, so communities own the results." %}</p></div></div>
-    <ol class="steps">{% for ttl, d, ic in steps %}<li class="step" data-reveal style="--d:{{ forloop.counter0 }}00ms"><span class="step__n">{{ forloop.counter|num }}</span><span class="step__ic">{% icon ic 26 %}</span><h3>{{ ttl|t }}</h3><p>{{ d|t }}</p></li>{% endfor %}</ol>
-  </div>
-</section>
-
-{% if current_projects %}
-<section class="section section--mint">
-  <div class="wrap">
-    <div class="head" data-reveal>
-      <div><span class="eyebrow">{% t "Ongoing projects" %}</span><h2>{% t "Where we are working right now" %}</h2></div>
-      <a class="btn btn--soft" href="{% url 'projects:list' %}">{% t "All projects" %} {% icon 'arrow' 18 %}</a>
-    </div>
-    {% with f=current_projects.0 %}
-    <article class="feature" data-reveal>
-      <div class="feature__media">{% include "partials/img.html" with src=f.img_src alt=f.title %}<div class="badges"><span class="badge badge--live">{{ f|choice:'status' }}</span>{% if f.short_name %}<span class="badge badge--gold">{{ f.short_name }}</span>{% endif %}</div></div>
-      <div class="feature__body">
-        <span class="eyebrow" style="align-self:flex-start">{{ f|choice:'theme' }}</span>
-        <h3>{{ f|tr:'title' }}</h3>
-        <p>{{ f|tr:'summary' }}</p>
-        <div class="facts">
-          {% if f.start_label %}<div class="fact"><span class="ic">{% icon 'calendar' 18 %}</span><div><small>{% t "Duration" %}</small><b>{{ f|duration }}</b></div></div>{% endif %}
-          {% if f.funder %}<div class="fact"><span class="ic">{% icon 'handshake' 18 %}</span><div><small>{% t "Funded by" %}</small><b>{{ f|tr:'funder'|truncatechars:50 }}</b></div></div>{% endif %}
-          {% if f.location %}<div class="fact"><span class="ic">{% icon 'pin' 18 %}</span><div><small>{% t "Where" %}</small><b>{{ f|tr:'location'|truncatechars:56 }}</b></div></div>{% endif %}
-          {% if f.beneficiaries %}<div class="fact"><span class="ic">{% icon 'users' 18 %}</span><div><small>{% t "Reach" %}</small><b>{{ f|tr:'beneficiaries'|truncatechars:56 }}</b></div></div>{% endif %}
-        </div>
-        <a class="btn btn--green" style="align-self:flex-start;margin-top:auto" href="{{ f.get_absolute_url }}">{% t "View project" %} {% icon 'arrow' 18 %}</a>
+    <div class="grid" style="gap:16px">
+      <div class="panel">
+        <h3 style="margin-bottom:6px">{% t "Track my donation" %}</h3>
+        <p class="muted small">{% t "Type the Donation ID from your receipt (for example BBF-2612-123456)." %}</p>
+        <form class="trackbox" action="{% url 'giving:track' %}" method="get"><input name="id" placeholder="BBF-…" aria-label="{% t 'Donation ID' %}" required><button class="btn btn--green btn--sm" type="submit">{% icon 'search' 16 %} {% t "Check" %}</button></form>
       </div>
-    </article>
-    {% endwith %}
-    <div class="cards">{% for p in current_projects|slice:"1:" %}{% include "partials/project_card.html" %}{% endfor %}</div>
-  </div>
-</section>
-{% endif %}
-
-
-{% if theme_reach %}
-<section class="section section--white">
-  <div class="wrap two" style="align-items:center">
-    <div data-reveal>
-      <span class="eyebrow">{% t "Our impact" %}</span>
-      <h2>{% t "Who our projects have reached" %}</h2>
-      <p class="lede" style="margin-top:16px">{% t "Reach by theme, added up from the participant numbers of every project on this site." %}</p>
-      <div class="mini-stats">{% for s in stats|slice:":2" %}<div><b>{{ s.value|num }}{{ s.suffix|t }}</b><span>{{ s|tr:'label' }}</span></div>{% endfor %}</div>
-      <a class="btn btn--green" href="{% url 'core:impact' %}">{% t "See our impact" %} {% icon 'arrow' 18 %}</a>
-    </div>
-    <div class="panel" data-reveal style="--d:120ms;box-shadow:var(--sh)">{% include "partials/bars.html" %}</div>
-  </div>
-</section>
-{% endif %}
-
-{% if previous %}
-<section class="section dark">
-  <div class="leaves"></div>
-  <div class="wrap" style="position:relative">
-    <div class="head" data-reveal>
-      <div><span class="eyebrow">{% t "Our track record" %}</span><h2>{% if is_bn %}{% bn_year previous.0.start_year %} সাল থেকে {{ previous|length|num }}টি প্রকল্প সম্পন্ন{% else %}{{ previous|length }} completed projects since {{ previous.0.start_year }}{% endif %}</h2><p>{% t "Each one left behind groups, skills and policies that communities still use today." %}</p></div>
-      <div class="rail-nav"><button type="button" data-rail="-1" data-target="track" aria-label="{% t 'Previous' %}">{% icon 'arrow-left' 20 %}</button><button type="button" data-rail="1" data-target="track" aria-label="{% t 'Next' %}">{% icon 'arrow' 20 %}</button></div>
-    </div>
-    <div class="rail" id="track" data-reveal>
-      {% for p in previous %}
-      <a class="tl" href="{{ p.get_absolute_url }}">
-        <span class="tl__year">{% bn_year p.start_year %}</span>
-        <div class="tl__img">{% include "partials/img.html" with src=p.img_src alt="" %}</div>
-        <h4>{{ p|tr:'title'|truncatechars:70 }}</h4>
-        <p>{{ p|tr:'funder'|truncatechars:64 }}</p>
-      </a>
-      {% endfor %}
+      <div class="panel">
+        <h3 style="margin-bottom:12px">{% t "Why you can trust BBF" %}</h3>
+        <ul class="checklist">
+          {% for r in registrations %}<li><span class="ck">{% icon 'check' 15 %}</span><span>{{ r|tr:'authority' }} — <b>{{ r.number|ltext }}</b></span></li>{% endfor %}
+          <li><span class="ck">{% icon 'check' 15 %}</span><span>{% t "Annual accounts audited by an independent auditor" %}</span></li>
+          <li><span class="ck">{% icon 'check' 15 %}</span><span>{% t "Child safeguarding and complaint policies, published" %}</span></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
-{% endif %}
-
-
-{% if areas %}
-<section class="section">
-  <div class="wrap">
-    <div class="head" data-reveal><div><span class="eyebrow">{% t "Where we work" %}</span><h2>{% t "From city wards to the coast and the hills" %}</h2></div><a class="btn btn--soft" href="{% url 'core:where_we_work' %}">{% t "All working areas" %} {% icon 'arrow' 18 %}</a></div>
-    <div class="wareas">{% for a in areas|slice:":3" %}{% include "partials/area_card.html" %}{% endfor %}</div>
-  </div>
-</section>
-{% endif %}
-
-{% if slides %}
-<section class="section">
-  <div class="wrap">
-    <div class="head" data-reveal><div><span class="eyebrow">{% t "Highlights" %}</span><h2>{% t "Recent moments from the field" %}</h2></div><a class="btn btn--soft" href="{% url 'news:list' %}">{% t "All news" %} {% icon 'arrow' 18 %}</a></div>
-    <div class="bento">
-      {% for s in slides|slice:":3" %}
-      <a class="tile" href="{{ s.link|default:'#' }}" data-reveal style="--d:{{ forloop.counter0 }}00ms">
-        {% include "partials/img.html" with src=s.img_src alt="" %}
-        <span class="go">{% icon 'arrow' 20 %}</span>
-        <div class="tile__body"><h3>{{ s|tr:'title' }}</h3>{% if s.caption %}<p>{{ s|tr:'caption'|truncatewords:28 }}</p>{% endif %}</div>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-{% if testimonials %}
-<section class="section section--mint">
-  <div class="wrap voices">
-    <div data-reveal>
-      <span class="eyebrow">{% t "Voices" %}</span>
-      <h2>{% t "In the words of the people we work with" %}</h2>
-      {% if testimonials|length > 1 %}<div class="voice-nav"><button type="button" data-voice="-1" aria-label="{% t 'Previous' %}">{% icon 'arrow-left' 20 %}</button><button type="button" data-voice="1" aria-label="{% t 'Next' %}">{% icon 'arrow' 20 %}</button></div>{% endif %}
-    </div>
-    <div class="quote-card" data-reveal style="--d:120ms"><span class="qmark">{% icon 'quote' 34 %}</span>
-      {% for tm in testimonials %}
-      <figure class="voice {% if forloop.first %}is-on{% endif %}" style="margin:0">
-        <blockquote>{{ tm|tr:'quote' }}</blockquote>
-        <figcaption class="voice__who">{% if tm.img_src %}<img class="avatar" src="{{ tm.img_src }}" alt="">{% else %}<span class="avatar">{{ tm.name|initials }}</span>{% endif %}<div><b>{{ tm|tr:'name' }}</b><span>{{ tm|tr:'role' }}</span></div></figcaption>
-      </figure>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-{% if photos %}
-<section class="section section--white">
-  <div class="wrap">
-    <div class="head" data-reveal><div><span class="eyebrow">{% t "Gallery" %}</span><h2>{% t "Moments from the communities" %}</h2></div><a class="btn btn--soft" href="{% url 'gallery:index' %}">{% t "Open the gallery" %} {% icon 'arrow' 18 %}</a></div>
-    <div class="mosaic" data-reveal>
-      {% for ph in photos %}<a href="{{ ph.img_src }}" data-lightbox data-caption="{{ ph|tr:'caption'|default:ph.album.title }}"><img src="{{ ph.img_src }}" alt="{{ ph|tr:'caption' }}" loading="lazy" data-fallback="{% static 'img/emblem.png' %}"><span class="zoom">{% icon 'plus' 18 %}</span><figcaption>{{ ph|tr:'caption'|default:ph.album.title }}</figcaption></a>{% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
 
 {% if posts %}
 <section class="section">
   <div class="wrap">
-    <div class="head" data-reveal><div><span class="eyebrow">{% t "News & stories" %}</span><h2>{% t "Latest from BBF" %}</h2></div><a class="btn btn--soft" href="{% url 'news:list' %}">{% t "All news" %} {% icon 'arrow' 18 %}</a></div>
-    <div class="news-split">
-      <div class="cards cards--2">{% for post in posts|slice:":2" %}{% include "partials/post_card.html" %}{% endfor %}</div>
-      <aside class="panel events" data-reveal style="--d:150ms">
-        <h3 style="display:flex;justify-content:space-between;align-items:center">{% t "Events" %} <a class="more" href="{% url 'events' %}" style="font-size:14px">{% t "All" %} {% icon 'arrow' 15 %}</a></h3>
-        {% for ev in events %}<a class="event" href="{{ ev.get_absolute_url }}"><span class="event__date"><b>{{ ev.event_date|default:ev.published|ld:"j" }}</b><small>{{ ev.event_date|default:ev.published|ld:"M" }}</small></span><span><b>{{ ev|tr:'title' }}</b><small>{{ ev.event_date|default:ev.published|ld:"Y" }}{% if ev.event_place %} · {{ ev|tr:'event_place' }}{% endif %}</small></span></a>{% empty %}<p class="muted">{% t "New events will be announced here." %}</p>{% endfor %}
-        {% for st in stories %}{% if forloop.first %}<h3 style="margin:26px 0 12px">{% t "Field stories" %}</h3>{% endif %}<a class="event" href="{{ st.get_absolute_url }}"><span class="event__thumb">{% include "partials/img.html" with src=st.img_src alt="" %}</span><span><b>{{ st|tr:'title' }}</b><small>{{ st.published|ld:"j M Y" }}</small></span></a>{% endfor %}
-      </aside>
-    </div>
+    <div class="head"><div><span class="kicker">{% icon 'news' 16 %} {% t "News & updates" %}</span><h2>{% t "From the field" %}</h2></div><a class="btn btn--line" href="{% url 'core:news' %}">{% t "All news" %} {% icon 'arrow' 17 %}</a></div>
+    <div class="grid g3">{% for post in posts %}{% include "partials/post_card.html" %}{% endfor %}</div>
   </div>
 </section>
 {% endif %}
 
-
-{% if faqs %}
-<section class="section section--mint">
-  <div class="wrap two">
-    <div data-reveal>
-      <span class="eyebrow">{% t "FAQ" %}</span>
-      <h2>{% t "Questions people often ask us" %}</h2>
-      <p class="lede" style="margin-top:16px">{% t "About our registration, funding, volunteering and how to reach us." %}</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn--green" href="{% url 'core:faq' %}">{% t "All questions" %} {% icon 'arrow' 18 %}</a><a class="btn btn--soft" href="{% url 'core:contact' %}">{% t "Ask us" %}</a></div>
-      {% if publications %}<div class="roles" style="margin-top:32px">{% for pb in publications|slice:":3" %}<a class="role" {% if pb.url %}href="{{ pb.url }}" target="_blank" rel="noopener"{% else %}href="{% url 'core:publications' %}"{% endif %}><span class="ic">{% icon 'book' 22 %}</span><div><h3 style="font-size:17px">{{ pb|tr:'title' }}</h3><p>{{ pb|choice:'kind' }}</p></div><span class="role__when">{% icon 'download' 18 %}</span></a>{% endfor %}</div>{% else %}<a class="res-link" href="{% url 'core:publications' %}" style="margin-top:28px">{% icon 'book' 22 %}<span><b>{% t "Reports & publications" %}</b><small>{% t "Annual reports, audits, research and policies" %}</small></span>{% icon 'arrow' 18 %}</a>{% endif %}
+{% if alok_on %}
+<section class="section section--white" style="padding-top:clamp(40px,5vw,64px)">
+  <div class="wrap">
+    <div class="alok-band">
+      <img src="{% static 'img/alok-full.png' %}" alt="ALOK">
+      <div>
+        <span class="kicker" style="background:var(--sky1);color:#1d5d9c">{% icon 'sparkle' 16 %} {% t "New" %}</span>
+        <h2>{% t "Ask ALOK — in Bangla or English" %}</h2>
+        <p class="lede" style="margin-top:10px">{% t "Type or speak your question. ALOK answers from BBF's published information and can read the answer aloud." %}</p>
+        <div class="qchips">
+          {% for q in "What projects are running now?|How do I start a fundraiser?|Who funds BBF?|How is my donation used?"|split:"|" %}<button class="qchip" type="button" data-alok="{{ q|t }}">{{ q|t }}</button>{% endfor %}
+        </div>
+      </div>
     </div>
-    <div>{% include "partials/faq_list.html" with faqs=faqs open_first=True %}</div>
   </div>
 </section>
 {% endif %}
 
 {% if partners %}
-<section class="section section--white" style="padding-bottom:clamp(60px,7vw,90px)">
-  <div class="wrap"><div class="head head--center" data-reveal><div><span class="eyebrow">{% t "Donors & partners" %}</span><h2>{% t "Trusted by" %} {{ partners|length|num }} {% t "institutions at home and abroad" %}</h2></div></div></div>
-  {% with half=partners|length|divisibleby:2 %}
-  <div class="marquee" data-reveal><div class="marquee__track">{% for r in "ab" %}{% for pt in partners %}{% if forloop.counter|divisibleby:2 %}{% else %}<a class="logo-tile" {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %} title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt.name }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</a>{% endif %}{% endfor %}{% endfor %}</div></div>
-  <div class="marquee marquee--rev" data-reveal><div class="marquee__track">{% for r in "ab" %}{% for pt in partners %}{% if forloop.counter|divisibleby:2 %}<a class="logo-tile" {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %} title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt.name }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</a>{% endif %}{% endfor %}{% endfor %}</div></div>
-  {% endwith %}
-</section>
-{% endif %}
-
-<section class="section">
+<section class="section{% if not alok_on %} section--white{% endif %}">
   <div class="wrap">
-    <div class="cta" data-reveal>
-      {% with ph=photos.0 %}{% include "partials/img.html" with src=ph.img_src|default:site.hero_src alt="" %}{% endwith %}
-      <div>
-        <span class="eyebrow eyebrow--light">{% t "Get involved" %}</span>
-        <h2>{% t "Help a community claim what is already theirs." %}</h2>
-        <p>{% t "Volunteer with our field teams, partner with us on a program, or support our work directly." %}</p>
-        <a class="btn btn--gold" href="{% url 'core:get_involved' %}">{% icon 'heart' 18 %} {% t "Support our work" %}</a>
-      </div>
-      <div class="ways">
-        <a class="way" href="{% url 'core:get_involved' %}"><span class="ic">{% icon 'heart' 22 %}</span><div><b>{% t "Donate" %}</b><small>{% t "Fund a family, a classroom or a self-help group" %}</small></div>{% icon 'arrow' 18 %}</a>
-        <a class="way" href="{% url 'core:get_involved' %}#volunteer"><span class="ic">{% icon 'hand' 22 %}</span><div><b>{% t "Volunteer" %}</b><small>{% t "Give your time and skills" %}</small></div>{% icon 'arrow' 18 %}</a>
-        <a class="way" href="{% url 'careers:list' %}"><span class="ic">{% icon 'briefcase' 22 %}</span><div><b>{% t "Work with us" %}</b><small>{% if open_roles %}{{ open_roles|length|num }} {% t "open opportunities" %}{% else %}{% t "Jobs, internships and tenders" %}{% endif %}</small></div>{% icon 'arrow' 18 %}</a>
-      </div>
-    </div>
+    <div class="head head--c"><div><span class="kicker">{% icon 'handshake' 16 %} {% t "Donors & partners" %}</span><h2>{% t "Trusted by institutions at home and abroad" %}</h2></div></div>
+    <div class="logos">{% for pt in partners %}<a class="logo" {% if pt.website %}href="{{ pt.website }}" target="_blank" rel="noopener"{% endif %} title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt.name }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</a>{% endfor %}</div>
+    <p class="center" style="margin-top:26px"><a class="btn btn--green" href="{% url 'core:partners' %}">{% icon 'handshake' 17 %} {% t "Become our development partner" %}</a></p>
   </div>
 </section>
+{% endif %}
 {% endblock %}

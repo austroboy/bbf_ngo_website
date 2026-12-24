@@ -1,0 +1,75 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Transparency centre" %}{% endblock %}
+{% block content %}
+{% t "Transparency" as crumb %}{% t "Transparency centre" as ttl %}{% t "Simple answers for everyone, full documents for experts. If something is missing, ask us — we will publish it." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+
+<section class="section" style="padding-top:36px"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'eye' 16 %} {% t "In simple words" %}</span><h2>{% t "Five questions, five answers" %}</h2></div></div>
+  <div class="grid g3">
+    <div class="panel"><small class="muted">{% t "How much has come in through this website?" %}</small><b style="display:block;font-size:2rem;color:var(--g8);margin-top:6px">৳{{ totals.total|num }}</b><small class="muted">{% t "from" %} {{ totals.count|num }} {% t "online gifts (live number)" %}</small></div>
+    <div class="panel"><small class="muted">{% t "How much is already assigned to a project?" %}</small><b style="display:block;font-size:2rem;color:var(--g8);margin-top:6px">৳{{ totals.allocated|num }}</b><small class="muted">৳{{ totals.reported|num }} {% t "with spending reported" %}</small></div>
+    <div class="panel"><small class="muted">{% t "How many projects are running?" %}</small><b style="display:block;font-size:2rem;color:var(--g8);margin-top:6px">{{ nums.ongoing|num }}</b><a class="small" href="{% url 'core:projects' %}?status=ongoing">{% t "See them" %} →</a></div>
+    <div class="panel"><small class="muted">{% t "How many people have our projects reached?" %}</small><b style="display:block;font-size:2rem;color:var(--g8);margin-top:6px">{{ nums.reach|num }}</b><a class="small" href="{% url 'core:impact' %}">{% t "How we count" %} →</a></div>
+    <div class="panel"><small class="muted">{% t "Where is money needed now?" %}</small><b style="display:block;font-size:1.2rem;margin-top:6px">{% t "Projects seeking funding" %}</b><a class="small" href="{% url 'core:projects' %}?status=proposed">{% t "See the list" %} →</a></div>
+    <div class="panel panel--tint"><small class="muted">{% t "Where is my own gift?" %}</small><form class="trackbox" action="{% url 'giving:track' %}" style="margin-top:10px"><input name="id" placeholder="BBF-…" required aria-label="{% t 'Donation ID' %}"><button class="btn btn--green btn--sm">{% t "Check" %}</button></form></div>
+  </div>
+</div></section>
+
+<section class="section section--white"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'chart' 16 %} {% t "Financial summary" %}</span><h2>{% t "Income and spending, year by year" %}</h2><p>{% t "Taken from our financial statements. Project money and general funds are reported separately in the audit." %}</p></div></div>
+  {% if years %}
+  <div class="grid" style="gap:14px">{% for fy in years %}
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>{% t "Financial year" %} {{ fy.label|ltext }}</h3><span class="badge {% if fy.audited %}badge--live{% else %}badge--sun{% endif %}">{% if fy.audited %}{% t "Audited" %}{% else %}{% t "Not yet audited" %}{% endif %}</span></div>
+      <div class="grid g3" style="margin-top:14px;gap:10px">
+        <div class="fact"><span class="fi">{% icon 'arrow' 16 %}</span><div><small>{% t "Income" %}</small><b>৳{{ fy.income|num }}</b></div></div>
+        <div class="fact"><span class="fi">{% icon 'wallet' 16 %}</span><div><small>{% t "Expenditure" %}</small><b>৳{{ fy.expenditure|num }}</b></div></div>
+        <div class="fact"><span class="fi">{% icon 'bank' 16 %}</span><div><small>{% t "Balance" %}</small><b>৳{{ fy.balance|num }}</b></div></div>
+      </div>
+      {% if fy.program_spend %}<div style="margin-top:14px"><div class="bar__top"><b>{% t "Programs" %} {{ fy.program_pct|num }}%</b><span>{% t "Admin" %} {{ fy.admin_pct|num }}% · {% t "Fundraising" %} {{ fy.fundraising_pct|num }}%</span></div><div class="progress"><span data-p="{{ fy.program_pct }}"></span></div></div>{% endif %}
+      {% if fy.source %}<p class="small" style="margin:12px 0 0">{% t "Source" %}: {% if fy.source.url %}<a href="{{ fy.source.url }}" target="_blank">{{ fy.source|tr:'title' }}</a>{% else %}{{ fy.source|tr:'title' }}{% endif %}</p>{% endif %}
+      {% if fy.note %}<p class="small muted" style="margin:6px 0 0">{{ fy.note }}</p>{% endif %}
+    </div>{% endfor %}</div>
+  {% else %}
+  <div class="note">{% icon 'info' 18 %}<span>{% t "Audited figures for recent years are being added. You can request our latest audit report below." %}</span></div>
+  {% endif %}
+</div></section>
+
+<section class="section" id="documents"><div class="wrap">
+  <div class="head"><div><span class="kicker">{% icon 'book' 16 %} {% t "Document room" %}</span><h2>{% t "Documents for donors and partners" %}</h2><p>{% t "Public documents download at once. Others are shared on request — usually within two working days." %}</p></div></div>
+  {% if doc_groups %}
+  <div class="grid g2">{% for label, items in doc_groups %}<div class="panel"><h3 style="margin-bottom:10px">{{ label|t }}</h3>
+    {% for d in items %}<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)"><span><b>{{ d|tr:'title' }}</b>{% if d.year %} <small class="muted">({% bn_year d.year %})</small>{% endif %}</span>{% if d.url %}<a class="btn btn--line btn--sm" href="{{ d.url }}" target="_blank" rel="noopener">{% icon 'download' 15 %} {% t "Download" %}</a>{% else %}<a class="btn btn--ghost btn--sm" href="{% url 'engage:doc_request' d.pk %}">{% icon 'mail' 15 %} {% t "Request" %}</a>{% endif %}</div>{% endfor %}
+  </div>{% endfor %}</div>
+  {% else %}<div class="empty"><span class="ei">{% icon 'book' 28 %}</span><h3>{% t "Documents are being uploaded" %}</h3><p>{% t "Until then, email us and we will send the annual report, audit and registration documents." %}</p><a class="btn btn--green" style="margin-top:12px" href="mailto:{{ site.email }}">{% icon 'mail' 17 %} {% t "Request documents" %}</a></div>{% endif %}
+</div></section>
+
+<section class="section section--white"><div class="wrap trust">
+  <div>
+    <span class="kicker">{% icon 'verified' 16 %} {% t "Registration & governance" %}</span>
+    <h2>{% t "Legally registered and accountable" %}</h2>
+    <ul class="checklist" style="margin-top:18px">{% for r in registrations %}<li><span class="ck">{% icon 'check' 15 %}</span><span>{{ r|tr:'authority' }} — <b>{{ r.number|ltext }}</b> ({{ r|tr:'date'|ltext }}){% if r.certificate %} · <a href="{{ r.certificate.url }}" target="_blank">{% t "certificate" %}</a>{% endif %}</span></li>{% endfor %}</ul>
+    {% if team %}<h3 style="margin:24px 0 10px">{% t "Leadership" %}</h3><div class="grid" style="gap:8px">{% for m in team %}<div class="fact" style="background:var(--g0)"><span class="fi">{% icon 'user' 16 %}</span><div><b>{{ m|tr:'name' }}</b><small style="font-weight:500">{{ m|tr:'designation' }}</small></div></div>{% endfor %}</div>{% endif %}
+  </div>
+  <div>
+    <h3 style="margin-bottom:12px">{% t "Policies we follow" %}</h3>
+    <div class="grid" style="gap:8px">{% for pg in policies %}<a class="fact" href="{{ pg.get_absolute_url }}" style="color:var(--ink);background:#fff;border:1px solid var(--line)"><span class="fi">{% icon pg.icon 16 %}</span><div><b>{{ pg|tr:'title' }}</b>{% if pg.subtitle %}<small style="font-weight:500">{{ pg|tr:'subtitle'|truncatechars:70 }}</small>{% endif %}</div></a>{% empty %}<p class="muted">{% t "Policies will be listed here." %}</p>{% endfor %}</div>
+    <div class="note note--green" style="margin-top:16px">{% icon 'mail' 18 %}<span>{% t "See something wrong? Report it safely — anonymously if you wish." %} <a href="{% url 'engage:feedback' %}"><b>{% t "Feedback & complaints" %}</b></a></span></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap trust">
+  <div>
+    <span class="kicker">{% icon 'heart' 16 %} {% t "Donor appreciation wall" %}</span>
+    <h2>{% t "Thank you to everyone who gives" %}</h2>
+    <p class="muted" style="margin-top:8px">{% t "Only names of donors who chose to be shown." %}</p>
+    {% if wall %}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">{% for d in wall %}<span class="badge" style="font-size:.9rem;padding:8px 14px">{% icon 'heart' 13 %} {{ d.name }}</span>{% endfor %}</div>
+    {% else %}<p style="margin-top:14px"><a class="btn btn--sun" href="{% url 'giving:donate' %}">{% t "Be the first name here" %}</a></p>{% endif %}
+  </div>
+  <div class="panel">
+    <h3 style="margin-bottom:10px">{% t "Latest online gifts" %}</h3>
+    {% for d in recent %}<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line2);font-size:.92rem"><span>{{ d.target_label|truncatechars:38 }}<br><small class="muted">{{ d.paid_at|ld:"j M Y" }} · {{ d|choice:'stage' }}</small></span><b style="color:var(--g7)">৳{{ d.amount|num }}</b></div>{% empty %}<p class="muted">{% t "Online gifts will appear here as they arrive." %}</p>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

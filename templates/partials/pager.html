@@ -1,0 +1,5 @@
+{% load bbf %}{% if page_obj.has_other_pages %}<nav class="pager">
+{% if page_obj.has_previous %}<a href="{% qs_replace page=page_obj.previous_page_number %}" aria-label="{% t 'Previous' %}">‹</a>{% endif %}
+{% for n in page_obj.paginator.page_range %}{% if n == page_obj.number %}<span class="on">{{ n|num }}</span>{% elif n > page_obj.number|add:'-3' and n < page_obj.number|add:'3' %}<a href="{% qs_replace page=n %}">{{ n|num }}</a>{% endif %}{% endfor %}
+{% if page_obj.has_next %}<a href="{% qs_replace page=page_obj.next_page_number %}" aria-label="{% t 'Next' %}">›</a>{% endif %}
+</nav>{% endif %}

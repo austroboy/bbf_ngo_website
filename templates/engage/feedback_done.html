@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Feedback received" %}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap narrow"><div class="result panel center" style="padding:clamp(28px,5vw,56px)">
+  <span class="result__ic ok">{% icon 'check' 34 %}</span>
+  <h1 style="font-size:clamp(1.7rem,3.4vw,2.4rem);margin-top:16px">{% t "Thank you. We received it." %}</h1>
+  <p class="lede" style="margin:10px auto 22px">{% t "Keep this reference number to check the status later:" %}</p>
+  <div class="idbox"><b>{{ fb.reference }}</b><button class="btn btn--line btn--sm" type="button" data-copy="{{ fb.reference }}">{% icon 'copy' 15 %} {% t "Copy" %}</button></div>
+  <p class="small muted" style="margin-top:18px">{% t "We respond to complaints within 7 working days. Safeguarding concerns are handled urgently." %}</p>
+  <div class="hero__cta" style="justify-content:center;margin-top:22px"><a class="btn btn--green" href="{% url 'engage:feedback_status' %}?ref={{ fb.reference }}">{% t "Check status" %}</a><a class="btn btn--line" href="{% url 'core:home' %}">{% t "Go to home" %}</a></div>
+</div></div></section>
+{% endblock %}

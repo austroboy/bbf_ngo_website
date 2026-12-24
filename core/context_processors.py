@@ -1,73 +1,69 @@
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Page, SiteSettings
+from .i18n import is_bn
 
 
 def _i(url, label, desc, icon):
     return {"url": url, "label": label, "desc": desc, "icon": icon}
 
 
-def nav_groups(menu):
+def nav(pages):
     r = reverse
+    by = lambda k: [p for p in pages if p.menu == k]  # noqa: E731
     return [
-        {"key": "about", "label": "About", "desc": "Who we are and what drives us", "pages": menu["about"], "items": [
-            _i(r("core:about"), "Who we are", "Our story, vision and values", "heart"),
-            _i(r("core:what_we_do"), "What we do", "Five strategic areas of work", "compass"),
-            _i(r("core:team"), "Team & committee", "The people behind BBF", "users"),
-            _i(r("core:about") + "#journey", "Our journey", "Milestones since 2001", "clock"),
-            _i(r("core:partners"), "Donors & partners", "Institutions that stand with us", "handshake"),
+        {"label": "About", "pages": by("about"), "items": [
+            _i(r("core:about"), "Who we are", "Story, vision, values, legal status", "heart"),
+            _i(r("core:about") + "#governance", "Leadership & governance", "Who runs BBF and how", "users"),
+            _i(r("core:journey"), "What we did & what's next", "25 years and the road ahead", "flag"),
+            _i(r("core:faq"), "Questions & answers", "Quick, simple answers", "quote"),
         ]},
-        {"key": "work", "label": "Our work", "desc": "Projects, places and results", "pages": menu["work"], "items": [
-            _i(r("projects:list"), "All projects", "Ongoing and completed work", "folder"),
-            _i(r("projects:list") + "#completed", "Completed projects", "Two decades of track record", "check"),
-            _i(r("core:where_we_work"), "Where we work", "Wards, districts and coasts", "pin"),
-            _i(r("core:impact"), "Our impact", "Reach and results in numbers", "chart"),
+        {"label": "Our work", "pages": by("work"), "items": [
+            _i(r("core:programs"), "Programs", "Seven areas we work in", "compass"),
+            _i(r("core:projects"), "Projects", "Ongoing, completed and proposed", "folder"),
+            _i(r("core:impact"), "Impact", "Reach, results and the live map", "chart"),
+            _i(r("core:voices"), "Voices", "Children, women, youth, disability", "quote"),
         ]},
-        {"key": "involve", "label": "Get involved", "desc": "Ways to stand with communities", "pages": menu["involve"], "items": [
-            _i(r("core:get_involved"), "Donate", "Support a program directly", "heart"),
-            _i(r("core:get_involved") + "#volunteer", "Volunteer", "Give your time and skills", "hand"),
-            _i(r("careers:list") + "?kind=job", "Jobs", "Careers at BBF", "briefcase"),
-            _i(r("careers:list") + "?kind=internship", "Internships", "Learn in the field", "book"),
-            _i(r("careers:list") + "?kind=tender", "Tenders", "Procurement notices", "file"),
+        {"label": "Transparency", "pages": by("trust"), "items": [
+            _i(r("core:transparency"), "Transparency centre", "Money in, money out, documents", "shield"),
+            _i(r("giving:track"), "Track my donation", "Follow your gift with its ID", "track"),
+            _i(r("core:knowledge"), "Knowledge hub", "Reports, research, policies", "book"),
+            _i(r("engage:feedback"), "Feedback & complaints", "Safe and confidential", "mail"),
         ]},
-        {"key": "media", "label": "Media", "desc": "News, stories, photos and films", "pages": menu["media"], "items": [
-            _i(r("news:list"), "News", "Latest updates", "news"),
-            _i(r("events"), "Events", "Workshops and campaigns", "calendar"),
-            _i(r("stories"), "Field stories", "Stories of change", "quote"),
-            _i(r("press"), "Press releases", "Media statements", "mail"),
-            _i(r("gallery:index"), "Photo gallery", "Albums from the field", "image"),
-            _i(r("gallery:videos"), "Videos", "Films about our work", "play"),
+        {"label": "Get involved", "pages": by("involve"), "items": [
+            _i(r("giving:donate"), "Donate", "bKash, Nagad, card, bank", "heart"),
+            _i(r("giving:campaigns"), "Fundraisers", "Support one, or start your own", "gift"),
+            _i(r("core:partners"), "Partner with us", "Foundations, CSR, institutions", "handshake"),
+            _i(r("engage:volunteer"), "Volunteer", "Give your time and skills", "hand"),
+            _i(r("core:careers"), "Careers", "Jobs, internships, tenders", "briefcase"),
         ]},
-        {"key": "resources", "label": "Resources", "desc": "Reports, policies and answers", "pages": menu["resources"], "items": [
-            _i(r("core:publications"), "Reports & publications", "Annual reports, audits, research", "book"),
-            _i(r("core:faq"), "FAQ", "Common questions answered", "quote"),
-            _i(r("core:search"), "Search", "Find anything on the site", "search"),
+        {"label": "News", "pages": by("media"), "items": [
+            _i(r("core:news"), "News & updates", "Latest from the field", "news"),
+            _i(r("core:news") + "?kind=story", "Community stories", "Real lives, real change", "quote"),
+            _i(r("core:gallery"), "Photos & videos", "See our work", "image"),
+            _i(r("core:present"), "Presentation", "BBF in 10 slides", "present"),
         ]},
     ]
-
-
-def _with_wide(groups):
-    for g in groups:
-        g["wide"] = len(g["items"]) + len(g["pages"]) > 4
-    return groups
 
 
 def site(request):
     if request.path.startswith("/admin/"):
         return {}
+    from .models import Integration, Page, SiteSettings
     try:
-        settings_obj = SiteSettings.load()
-        pages = list(Page.objects.filter(is_published=True).only("title", "title_bn", "subtitle", "subtitle_bn", "slug", "show_in_footer", "menu", "icon"))
-    except Exception:  # database not migrated yet
-        settings_obj, pages = None, []
-    from .i18n import is_bn
-    menu = {k: [p for p in pages if p.menu == k] for k in ("about", "work", "involve", "media", "resources")}
+        s = SiteSettings.load()
+        cfg = Integration.load()
+        pages = list(Page.objects.filter(is_published=True).only(
+            "title", "title_bn", "subtitle", "subtitle_bn", "slug", "menu", "icon", "show_in_footer"))
+    except Exception:  # before migrations
+        return {"lang": "en", "is_bn": False}
     return {
-        "nav_groups": _with_wide(nav_groups(menu)),
         "lang": "bn" if is_bn() else "en",
         "is_bn": is_bn(),
-        "site": settings_obj,
+        "site": s,
+        "nav": nav(pages),
         "footer_pages": [p for p in pages if p.show_in_footer],
+        "alok_on": cfg.alok_enabled,
+        "pay_live": cfg.payments_live,
         "now_year": timezone.localdate().year,
     }

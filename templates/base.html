@@ -1,92 +1,88 @@
 {% load static bbf %}<!doctype html>
-<html lang="{{ lang }}" class="no-js">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}</title>
-  <meta name="description" content="{% block description %}{{ site|tr:'tagline' }}{% endblock %}">
-  <meta property="og:title" content="{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}">
+  <meta name="description" content="{% block description %}{{ site|tr:'hero_text'|truncatechars:160 }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}{% endblock %}">
   <meta property="og:description" content="{{ site|tr:'tagline' }}">
   <meta property="og:type" content="website">
   {% if site.hero_src %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.hero_src }}">{% endif %}
-  <meta name="theme-color" content="#073f2a">
+  <meta name="theme-color" content="#0c3b2a">
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=3">
-  <script>document.documentElement.classList.replace("no-js", "js");</script>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=4">
   {% block head %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#main">{% t "Skip to content" %}</a>
 
-{% with p=request.path %}
-<header class="header" {% block header_attr %}{% endblock %}>
-  <div class="wrap header__bar">
-    <a class="brand" href="{% url 'core:home' %}" aria-label="{{ site.name }}">
-      <span class="brand__mark"><img src="{% if site.logo %}{{ site.logo.url }}{% else %}{% static 'img/emblem.png' %}{% endif %}" alt="" width="40" height="44"></span>
-      <span class="brand__text">{% if is_bn %}<strong style="font-family:var(--font-bn)">{{ site.name_bn }}</strong><span style="font-family:var(--font)">{{ site.name }}</span>{% else %}<strong>{{ site.name }}</strong><span>{{ site.name_bn }}</span>{% endif %}</span>
-    </a>
-    <nav class="nav" aria-label="{% t 'Main' %}">
-      {% include "partials/nav_groups.html" %}
-      <a href="{% url 'core:contact' %}" class="{% if p == '/contact/' %}is-active{% endif %}">{% t "Contact" %}</a>
-    </nav>
-    <div class="header__actions">
-      <div class="lang" data-lang="{{ lang }}" role="group" aria-label="Language">
-        <span class="lang__thumb" aria-hidden="true"></span>
-        <a href="{% url 'core:set_language' 'en' %}?next={{ request.get_full_path|urlencode }}" lang="en" class="{% if not is_bn %}on{% endif %}" title="English">EN</a>
-        <a href="{% url 'core:set_language' 'bn' %}?next={{ request.get_full_path|urlencode }}" lang="bn" class="{% if is_bn %}on{% endif %}" title="বাংলা">বাং</a>
-      </div>
-      <button class="icon-btn" type="button" data-search-open aria-label="{% t 'Search' %}">{% icon 'search' 19 %}</button>
-      {% if user.is_authenticated and user.is_staff %}
-      <a class="login-btn" href="{% url 'dashboard:home' %}">{% icon 'grid' 17 %}<span>{% t "Dashboard" %}</span></a>
-      {% else %}
-      <a class="login-btn" href="{% url 'dashboard:login' %}">{% icon 'user' 17 %}<span>{% t "Login" %}</span></a>
-      {% endif %}
-      <a class="btn btn--gold btn--sm" href="{% url 'core:get_involved' %}">{% icon 'heart' 16 %} {% t "Donate" %}</a>
-      <button class="icon-btn menu-toggle" type="button" data-drawer-open aria-label="{% t 'Menu' %}">{% icon 'menu' 20 %}</button>
+<div class="topline no-print">
+  <div class="wrap">
+    <div class="trust-mini">
+      <span>{% icon 'verified' 15 %} {% t "Registered NGO" %} — {% t "NGO Affairs Bureau" %} {{ "1829"|ltext }}</span>
+      <span>{% icon 'shield' 15 %} {% t "Every donation gets an ID you can track" %}</span>
+      {% if site.phone %}<span>{% icon 'phone' 15 %} <a href="tel:{{ site.phone|cut:'-'|cut:' ' }}">{{ site.phone|ltext }}</a></span>{% endif %}
     </div>
-  </div>
-</header>
-{% endwith %}
-
-<div class="drawer" id="drawer" aria-hidden="true">
-  <div class="drawer__scrim" data-drawer-close></div>
-  <div class="drawer__panel">
-    <div class="drawer__top">
-      <a class="brand" href="{% url 'core:home' %}" style="color:#fff"><span class="brand__mark"><img src="{% static 'img/emblem.png' %}" alt=""></span><span class="brand__text"><strong>{{ site.short_name|default:"BBF" }}</strong></span></a>
-      <button class="icon-btn" style="color:#fff" type="button" data-drawer-close aria-label="{% t 'Close' %}">{% icon 'close' 20 %}</button>
-    </div>
-    <div class="row">
-      <div class="lang" data-lang="{{ lang }}" role="group" aria-label="Language" style="color:#fff">
-        <span class="lang__thumb" aria-hidden="true"></span>
-        <a href="{% url 'core:set_language' 'en' %}?next={{ request.get_full_path|urlencode }}" lang="en" class="{% if not is_bn %}on{% endif %}">English</a>
-        <a href="{% url 'core:set_language' 'bn' %}?next={{ request.get_full_path|urlencode }}" lang="bn" class="{% if is_bn %}on{% endif %}">বাংলা</a>
-      </div>
-      <button class="icon-btn" style="color:#fff" type="button" data-search-open aria-label="{% t 'Search' %}">{% icon 'search' 19 %}</button>
-    </div>
-    <nav aria-label="{% t 'Mobile' %}" class="drawer__nav">
-      <a href="{% url 'core:home' %}">{% t "Home" %}</a>
-      {% for g in nav_groups %}<details><summary>{{ g.label|t }} {% icon 'chevron' 16 %}</summary>
-        {% for it in g.items %}<a class="sub" href="{{ it.url }}">{{ it.label|t }}</a>{% endfor %}
-        {% for mp in g.pages %}<a class="sub" href="{{ mp.get_absolute_url }}">{{ mp|tr:'title' }}</a>{% endfor %}
-      </details>{% endfor %}
-      <a href="{% url 'core:contact' %}">{% t "Contact" %}</a>
-    </nav>
-    <div class="row" style="margin-top:auto">
-      <a class="btn btn--gold" href="{% url 'core:get_involved' %}">{% icon 'heart' 17 %} {% t "Donate" %}</a>
-      {% if user.is_authenticated and user.is_staff %}<a class="login-btn" href="{% url 'dashboard:home' %}">{% icon 'grid' 17 %} {% t "Dashboard" %}</a>{% else %}<a class="login-btn" href="{% url 'dashboard:login' %}">{% icon 'user' 17 %} {% t "Login" %}</a>{% endif %}
+    <div class="tools" aria-label="{% t 'Reading tools' %}">
+      <button type="button" data-fs="-0.08" aria-label="{% t 'Smaller text' %}">A−</button>
+      <button type="button" data-fs="0" aria-label="{% t 'Normal text' %}">A</button>
+      <button type="button" data-fs="0.08" aria-label="{% t 'Bigger text' %}">A+</button>
+      <button type="button" data-listen="main" aria-label="{% t 'Listen to this page' %}">{% icon 'volume' 16 %} {% t "Listen" %}</button>
     </div>
   </div>
 </div>
 
-<div class="search-pop" id="search-pop" role="dialog" aria-label="{% t 'Search' %}">
-  <form action="{% url 'core:search' %}" method="get">
-    {% icon 'search' 22 %}
-    <input type="search" name="q" placeholder="{% t 'Search projects, news, opportunities…' %}" aria-label="{% t 'Search' %}">
-    <button class="btn btn--green" type="submit">{% t "Search" %}</button>
-  </form>
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="{% url 'core:home' %}" aria-label="{{ site.name }}">
+      <img src="{% static 'img/emblem.png' %}" alt="" width="46" height="50">
+      <span>{% if is_bn %}<b class="bn">{{ site.name_bn }}</b><small style="font-family:var(--font)">{{ site.name }}</small>{% else %}<b>{{ site.name }}</b><small>{{ site.name_bn }}</small>{% endif %}</span>
+    </a>
+    <nav class="nav" aria-label="{% t 'Main menu' %}">
+      {% for g in nav %}
+      <div class="nav__item">
+        <button class="nav__btn" type="button" aria-expanded="false">{{ g.label|t }} {% icon 'chevron' 15 %}</button>
+        <div class="mega">
+          {% for it in g.items %}<a href="{{ it.url }}"><span class="mi">{% icon it.icon 20 %}</span><span><b>{{ it.label|t }}</b><small>{{ it.desc|t }}</small></span></a>{% endfor %}
+          {% for pg in g.pages %}<a href="{{ pg.get_absolute_url }}"><span class="mi">{% icon pg.icon 20 %}</span><span><b>{{ pg|tr:'title' }}</b>{% if pg.subtitle %}<small>{{ pg|tr:'subtitle'|truncatechars:50 }}</small>{% endif %}</span></a>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </nav>
+    <div class="header__right">
+      <div class="lang" role="group" aria-label="Language">
+        <a href="{% url 'core:set_language' 'en' %}?next={{ request.get_full_path|urlencode }}" lang="en" class="{% if not is_bn %}on{% endif %}">EN</a>
+        <a href="{% url 'core:set_language' 'bn' %}?next={{ request.get_full_path|urlencode }}" lang="bn" class="{% if is_bn %}on{% endif %}">বাং</a>
+      </div>
+      <a class="icon-btn" data-search href="{% url 'core:search' %}" aria-label="{% t 'Search' %}">{% icon 'search' 19 %}</a>
+      <a class="btn btn--sun btn--sm" href="{% url 'giving:donate' %}">{% icon 'heart' 17 %} {% t "Donate" %}</a>
+      <button class="icon-btn menu-btn" type="button" data-menu aria-label="{% t 'Menu' %}">{% icon 'menu' 20 %}</button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer">
+  <div class="drawer__bg" data-close></div>
+  <div class="drawer__panel">
+    <div class="drawer__top">
+      <a class="brand" href="{% url 'core:home' %}"><img src="{% static 'img/emblem.png' %}" alt="" width="40"><b>{{ site.short_name }}</b></a>
+      <button class="icon-btn" type="button" data-close aria-label="{% t 'Close' %}">{% icon 'close' 20 %}</button>
+    </div>
+    <a class="btn btn--sun btn--block btn--lg" href="{% url 'giving:donate' %}" style="margin-bottom:10px">{% icon 'heart' 18 %} {% t "Donate now" %}</a>
+    <a class="plain" href="{% url 'core:home' %}">{% t "Home" %}</a>
+    {% for g in nav %}
+    <details><summary>{{ g.label|t }} {% icon 'chevron' 16 %}</summary>
+      {% for it in g.items %}<a href="{{ it.url }}"><span class="mi">{% icon it.icon 18 %}</span>{{ it.label|t }}</a>{% endfor %}
+      {% for pg in g.pages %}<a href="{{ pg.get_absolute_url }}"><span class="mi">{% icon pg.icon 18 %}</span>{{ pg|tr:'title' }}</a>{% endfor %}
+    </details>
+    {% endfor %}
+    <a class="plain" href="{% url 'engage:contact' %}">{% t "Contact" %}</a>
+    <a class="plain" href="{% url 'core:search' %}">{% t "Search" %}</a>
+    <a class="plain" href="{% url 'dashboard:login' %}">{% t "Staff login" %}</a>
+  </div>
 </div>
 
 <main id="main">{% block content %}{% endblock %}</main>
@@ -94,72 +90,94 @@
 <footer class="footer">
   <div class="wrap">
     <div class="footer__news">
-      <div><h3>{% t "Stories from the field, in your inbox" %}</h3><p>{% t "A few emails a year with project news, results and ways to help." %}</p></div>
-      <form class="subscribe" method="post" action="{% url 'core:subscribe' %}">{% csrf_token %}
-        <label class="visually-hidden" for="sub-email">{% t "Email address" %}</label>
-        <input id="sub-email" type="email" name="email" placeholder="{% t 'Your email address' %}" required>
-        <button class="btn btn--gold" type="submit">{% t "Subscribe" %}</button>
+      <div><h3>{% t "Get our news by email" %}</h3><p>{% t "When we publish a story or project update, it comes straight to your inbox." %}</p></div>
+      <form class="sub" method="post" action="{% url 'engage:subscribe' %}">{% csrf_token %}
+        <label class="sr" for="f-sub">{% t "Email address" %}</label>
+        <input id="f-sub" type="email" name="email" required placeholder="{% t 'Your email address' %}">
+        <input type="text" name="website" class="sr" tabindex="-1" autocomplete="off">
+        <button class="btn btn--sun btn--sm" type="submit">{% t "Subscribe" %}</button>
       </form>
     </div>
     <div class="footer__grid">
       <div>
-        <div class="footer__brand"><span class="brand__mark"><img src="{% static 'img/emblem.png' %}" alt=""></span><div><b>{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}</b><span>{% if is_bn %}{{ site.name }}{% else %}{{ site.name_bn }}{% endif %}</span></div></div>
-        <p>{{ site|tr:'footer_text'|default:site.tagline }}</p>
+        <div class="footer__brand"><img src="{% static 'img/emblem.png' %}" alt=""><div><b>{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}</b><small>{% if is_bn %}{{ site.name }}{% else %}{{ site.name_bn }}{% endif %}</small></div></div>
+        <p>{{ site|tr:'footer_text' }}</p>
         <div class="social">
-          {% if site.facebook %}<a href="{{ site.facebook }}" aria-label="Facebook" target="_blank" rel="noopener">{% icon 'facebook' 18 %}</a>{% endif %}
-          {% if site.youtube %}<a href="{{ site.youtube }}" aria-label="YouTube" target="_blank" rel="noopener">{% icon 'youtube' 18 %}</a>{% endif %}
-          {% if site.linkedin %}<a href="{{ site.linkedin }}" aria-label="LinkedIn" target="_blank" rel="noopener">{% icon 'linkedin' 18 %}</a>{% endif %}
-          {% if site.twitter %}<a href="{{ site.twitter }}" aria-label="X" target="_blank" rel="noopener">{% icon 'x' 18 %}</a>{% endif %}
+          {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{% icon 'facebook' 18 %}</a>{% endif %}
+          {% if site.youtube %}<a href="{{ site.youtube }}" target="_blank" rel="noopener" aria-label="YouTube">{% icon 'youtube' 18 %}</a>{% endif %}
+          {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn">{% icon 'linkedin' 18 %}</a>{% endif %}
           {% if site.email %}<a href="mailto:{{ site.email }}" aria-label="Email">{% icon 'mail' 18 %}</a>{% endif %}
-          {% if site.phone %}<a href="tel:{{ site.phone|cut:'-'|cut:' ' }}" aria-label="Phone">{% icon 'phone' 18 %}</a>{% endif %}
         </div>
       </div>
-      <div>
-        <h4>{% t "Organisation" %}</h4>
-        <ul>
-          <li><a href="{% url 'core:about' %}">{% t "Who we are" %}</a></li>
-          <li><a href="{% url 'core:what_we_do' %}">{% t "What we do" %}</a></li>
-          <li><a href="{% url 'core:team' %}">{% t "Team & committee" %}</a></li>
-          <li><a href="{% url 'core:partners' %}">{% t "Donors & partners" %}</a></li>
-          <li><a href="{% url 'core:get_involved' %}#volunteer">{% t "Volunteer" %}</a></li>
-          {% for fp in footer_pages %}<li><a href="{{ fp.get_absolute_url }}">{{ fp|tr:'title' }}</a></li>{% endfor %}
-        </ul>
-      </div>
-      <div>
-        <h4>{% t "Explore" %}</h4>
-        <ul>
-          <li><a href="{% url 'projects:list' %}">{% t "Ongoing projects" %}</a></li>
-          <li><a href="{% url 'projects:list' %}#completed">{% t "Completed projects" %}</a></li>
-          <li><a href="{% url 'news:list' %}">{% t "News & stories" %}</a></li>
-          <li><a href="{% url 'gallery:index' %}">{% t "Photo gallery" %}</a></li>
-          <li><a href="{% url 'core:impact' %}">{% t "Our impact" %}</a></li>
-          <li><a href="{% url 'core:where_we_work' %}">{% t "Where we work" %}</a></li>
-          <li><a href="{% url 'core:publications' %}">{% t "Reports & publications" %}</a></li>
-          <li><a href="{% url 'core:faq' %}">{% t "FAQ" %}</a></li>
-          <li><a href="{% url 'careers:list' %}">{% t "Jobs & tenders" %}</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>{% t "Get in touch" %}</h4>
-        <ul>
-          {% if site.address %}<li class="contact-line">{% icon 'pin' 17 %}<span>{{ site|tr:'address'|linebreaksbr }}</span></li>{% endif %}
-          {% if site.phone %}<li class="contact-line">{% icon 'phone' 17 %}<a href="tel:{{ site.phone|cut:'-'|cut:' ' }}">{{ site.phone|ltext }}</a></li>{% endif %}
-          {% if site.email %}<li class="contact-line">{% icon 'mail' 17 %}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
-        </ul>
-      </div>
+      <div><h4>{% t "Our work" %}</h4><ul>
+        <li><a href="{% url 'core:programs' %}">{% t "Programs" %}</a></li>
+        <li><a href="{% url 'core:projects' %}">{% t "Projects" %}</a></li>
+        <li><a href="{% url 'core:impact' %}">{% t "Impact" %}</a></li>
+        <li><a href="{% url 'core:journey' %}">{% t "What we did & what's next" %}</a></li>
+        <li><a href="{% url 'core:voices' %}">{% t "Voices" %}</a></li>
+        <li><a href="{% url 'core:news' %}">{% t "News & updates" %}</a></li>
+      </ul></div>
+      <div><h4>{% t "Trust & support" %}</h4><ul>
+        <li><a href="{% url 'core:transparency' %}">{% t "Transparency centre" %}</a></li>
+        <li><a href="{% url 'giving:track' %}">{% t "Track my donation" %}</a></li>
+        <li><a href="{% url 'giving:donate' %}">{% t "Donate" %}</a></li>
+        <li><a href="{% url 'giving:campaigns' %}">{% t "Fundraisers" %}</a></li>
+        <li><a href="{% url 'core:partners' %}">{% t "Partner with us" %}</a></li>
+        <li><a href="{% url 'engage:feedback' %}">{% t "Feedback & complaints" %}</a></li>
+        {% for fp in footer_pages %}<li><a href="{{ fp.get_absolute_url }}">{{ fp|tr:'title' }}</a></li>{% endfor %}
+      </ul></div>
+      <div><h4>{% t "Contact" %}</h4><ul>
+        {% if site.address %}<li>{{ site|tr:'address'|linebreaksbr }}</li>{% endif %}
+        {% if site.phone %}<li><a href="tel:{{ site.phone|cut:'-'|cut:' ' }}">{{ site.phone|ltext }}</a></li>{% endif %}
+        {% if site.email %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        <li><a href="{% url 'engage:contact' %}">{% t "Send us a message" %}</a></li>
+      </ul></div>
     </div>
     <div class="footer__bottom">
-      <span>© {% bn_year now_year %} {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}. {% t "All rights reserved." %}</span>
-      <span><a href="{% url 'core:contact' %}">{% t "Contact" %}</a> &nbsp;&nbsp; <a href="{% url 'dashboard:login' %}">{% t "Staff login" %}</a></span>
+      <span>© {% bn_year now_year %} {% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %}</span>
+      <span><a href="{% url 'core:present' %}">{% t "Presentation" %}</a> &nbsp; <a href="{% url 'dashboard:login' %}">{% t "Staff login" %}</a></span>
     </div>
   </div>
 </footer>
 
-<button class="to-top" type="button" aria-label="{% t 'Back to top' %}">{% icon 'up' 20 %}</button>
+<nav class="tabbar" aria-label="{% t 'Quick menu' %}">
+  {% with p=request.path %}
+  <a href="{% url 'core:home' %}" class="{% if p == '/' %}on{% endif %}">{% icon 'home' 22 %}{% t "Home" %}</a>
+  <a href="{% url 'core:projects' %}" class="{% if '/projects/' in p %}on{% endif %}">{% icon 'folder' 22 %}{% t "Work" %}</a>
+  <a href="{% url 'giving:donate' %}" class="give"><span class="ic">{% icon 'heart' 24 %}</span>{% t "Donate" %}</a>
+  {% if alok_on %}<button type="button" data-alok><img src="{% static 'img/alok-avatar.png' %}" alt="">ALOK</button>{% else %}<a href="{% url 'core:transparency' %}">{% icon 'shield' 22 %}{% t "Trust" %}</a>{% endif %}
+  <button type="button" data-menu>{% icon 'menu' 22 %}{% t "Menu" %}</button>
+  {% endwith %}
+</nav>
 
-{% if messages %}<div class="toasts" role="status">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}toast--error{% endif %}">{% icon 'check' 20 %}<span>{{ m }}</span></div>{% endfor %}</div>{% endif %}
-<div class="lightbox" id="lightbox" role="dialog" aria-label="{% t 'Photo viewer' %}"><button class="lb-close" type="button" aria-label="{% t 'Close' %}">{% icon 'close' 22 %}</button><button class="lb-prev" type="button" aria-label="{% t 'Previous' %}">{% icon 'arrow-left' 22 %}</button><img src="" alt=""><button class="lb-next" type="button" aria-label="{% t 'Next' %}">{% icon 'arrow' 22 %}</button><p></p></div>
-<script src="{% static 'js/site.js' %}?v=3" defer></script>
+{% if alok_on %}
+<button class="alok-fab no-print" type="button" aria-label="{% t 'Ask ALOK' %}"><img src="{% static 'img/alok-avatar.png' %}" alt=""><span>{% t "Ask ALOK" %}<small>{% t "Your guide to BBF" %}</small></span></button>
+<section class="alok no-print" id="alok" aria-label="ALOK" data-url="{% url 'alok:ask' %}" data-greet="{% t 'Hello! I am ALOK, the BBF assistant. Ask me anything about Bright Bangladesh Forum — our work, how to donate, or how to check where money goes.' %}">
+  <div class="alok__head">
+    <img src="{% static 'img/alok-avatar.png' %}" alt="">
+    <div><b>ALOK</b><small>{% t "Your guide to a brighter Bangladesh" %}</small></div>
+    <button class="icon-btn x" type="button" aria-label="{% t 'Close' %}">{% icon 'close' 18 %}</button>
+  </div>
+  <div class="alok__msgs" aria-live="polite"></div>
+  <div class="alok__chips">
+    <button class="qchip" type="button">{% t "What does BBF do?" %}</button>
+    <button class="qchip" type="button">{% t "How can I donate?" %}</button>
+    <button class="qchip" type="button">{% t "Is BBF registered?" %}</button>
+    <button class="qchip" type="button">{% t "Where does my money go?" %}</button>
+  </div>
+  <form class="alok__form">
+    <button class="alok__mic" type="button" aria-label="{% t 'Speak' %}">{% icon 'mic' 20 %}</button>
+    <input type="text" maxlength="800" placeholder="{% t 'Type or speak your question…' %}" aria-label="{% t 'Your question' %}">
+    <button class="alok__send" type="submit" aria-label="{% t 'Send' %}">{% icon 'send' 19 %}</button>
+  </form>
+  <div class="alok__foot">{% t "ALOK answers from BBF's published information. For anything else, contact our office." %}</div>
+</section>
+{% endif %}
+
+<div class="lightbox" id="lightbox"><button class="lb-x" type="button" aria-label="{% t 'Close' %}">{% icon 'close' 22 %}</button><button class="lb-p" type="button" aria-label="{% t 'Previous' %}">{% icon 'arrow-left' 22 %}</button><img src="" alt=""><button class="lb-n" type="button" aria-label="{% t 'Next' %}">{% icon 'arrow' 22 %}</button></div>
+{% if messages %}<div class="toasts" role="status">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}toast--error{% endif %}">{% icon 'check' 18 %}<span>{{ m }}</span></div>{% endfor %}</div>{% endif %}
+{% csrf_token %}
+<script src="{% static 'js/site.js' %}?v=4" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,10 @@
+{% extends "emails/_layout.html" %}{% load bbf %}
+{% block body %}
+{% if post.img_src %}<img src="{% if post.img_src|slice:':4' == 'http' %}{{ post.img_src }}{% else %}{{ base }}{{ post.img_src }}{% endif %}" alt="" width="544" style="width:100%;border-radius:14px;display:block;margin-bottom:18px">{% endif %}
+<p style="margin:0 0 6px;color:#146b48;font-weight:700;font-size:13px">{{ post|choice:'kind' }} · {{ post.published|ld:"j F Y" }}</p>
+<h1 style="margin:0 0 12px;font-size:23px;line-height:1.3">{{ post|tr:'title' }}</h1>
+<p style="margin:0 0 20px;color:#4a5b54">{{ post|tr:'excerpt'|default:post.body|striptags|truncatewords:60 }}</p>
+<a href="{{ base }}{{ post.get_absolute_url }}" style="background:#146b48;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:700;display:inline-block">{% t "Read the full story" %}</a>
+<p style="margin:26px 0 0;font-size:14px;color:#4a5b54">{% t "Want to help?" %} <a href="{{ base }}/donate/" style="color:#146b48;font-weight:700">{% t "Donate" %}</a></p>
+{% endblock %}
+{% block foot %}{% t "You get this email because you subscribed on our website." %} <a href="{{ base }}/unsubscribe/{{ sub.token }}/" style="color:#146b48">{% t "Unsubscribe" %}</a>{% endblock %}

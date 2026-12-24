@@ -1,0 +1,10 @@
+{% load bbf %}<ol class="tl" style="margin-top:6px">
+{% for key, label in stages %}
+  <li class="tl__i {% if forloop.counter0 > d.stage_index %}next{% endif %}" style="list-style:none;{% if forloop.counter0 > d.stage_index %}opacity:.55{% endif %}">
+    <b class="y">{% if forloop.counter0 <= d.stage_index %}✓{% else %}…{% endif %} {{ forloop.counter|num }}</b>
+    <h4>{{ label|t }}</h4>
+    {% if forloop.counter0 == d.stage_index and d.stage_note %}<p>{{ d.stage_note }}</p>{% endif %}
+    {% if key == 'allocated' and d.allocated_to and forloop.counter0 <= d.stage_index %}<p><a href="{{ d.allocated_to.get_absolute_url }}">{{ d.allocated_to|tr:'title' }}</a></p>{% endif %}
+  </li>
+{% endfor %}
+</ol>

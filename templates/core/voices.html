@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Voices" %}{% endblock %}
+{% block content %}
+<header class="phead"><div class="wrap">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">{% t "Home" %}</a>{% icon 'chevron-r' 14 %}<span>{% t "Voices" %}</span></nav>
+  <h1>{% t "Voices from the communities" %}</h1>
+  <p class="lede">{% t "Children, women, young people and persons with disabilities speak about their lives and what changed. Shared with consent; children's voices with a guardian's consent." %}</p>
+  <div class="tabs"><a class="tab {% if not group %}on{% endif %}" href="?">{% t "All" %}</a>{% for g in groups %}<a class="tab {% if group == g.key %}on{% endif %}" href="?group={{ g.key }}">{% icon g.icon 15 %} {{ g.label|t }}</a>{% endfor %}</div>
+</div></header>
+<section class="section" style="padding-top:36px"><div class="wrap">
+  <div class="vg" style="margin-bottom:24px">{% for g in groups %}<a class="vgc" href="?group={{ g.key }}" style="{% if group == g.key %}border-color:var(--g5){% endif %}"><span class="prog__ic {% cycle 't-sun' 't-coral' 't-sky' 't-lilac' %}">{% icon g.icon 24 %}</span><h3>{{ g.label|t }}</h3><p>{{ g.text|t }}</p><div class="foot"><span>{{ g.projects|num }} {% t "projects" %}</span></div></a>{% endfor %}</div>
+  {% if items %}<div class="grid g3">{% for v in items %}
+    <figure class="voice" style="margin:0">
+      {% if v.img_src %}<img src="{{ v.img_src }}" alt="" style="border-radius:14px;aspect-ratio:16/10;object-fit:cover">{% endif %}
+      <blockquote>{{ v|tr:'quote' }}</blockquote>
+      {% if v.story %}<details><summary class="link" style="cursor:pointer">{% t "Read the story" %}</summary><p class="small" style="margin-top:8px">{{ v|tr:'story' }}</p></details>{% endif %}
+      {% if v.video_url %}<a class="link" href="{{ v.video_url }}" target="_blank" rel="noopener">{% icon 'play' 16 %} {% t "Watch" %}</a>{% endif %}
+      <figcaption class="who"><span class="avatar">{{ v.name|initials }}</span><div><b>{{ v|tr:'name' }}{% if v.age %}, {{ v.age|num }}{% endif %}</b><small>{{ v|choice:'group' }}{% if v.location %} · {{ v|tr:'location' }}{% endif %}</small></div></figcaption>
+    </figure>{% endfor %}</div>
+  {% else %}<div class="empty"><span class="ei">{% icon 'quote' 28 %}</span><h3>{% t "Voices are being collected with consent" %}</h3><p>{% t "Our field teams record people's own words, with their permission. They will appear here soon." %}</p></div>{% endif %}
+  <div class="panel panel--tint center" style="margin-top:28px"><h3>{% t "Has BBF's work touched your life?" %}</h3><p class="muted" style="margin:8px 0 14px">{% t "Share your story. Our team reads every one before publishing." %}</p><a class="btn btn--green" href="{% url 'engage:share_voice' %}{% if group %}?group={{ group }}{% endif %}">{% icon 'mic' 17 %} {% t "Share your voice" %}</a></div>
+</div></section>
+{% endblock %}

@@ -1,14 +1,18 @@
-{% load bbf %}<a class="card" href="{{ p.get_absolute_url }}" data-reveal style="--d:{{ forloop.counter0|default:0 }}00ms">
+{% load bbf %}<a class="card" href="{{ p.get_absolute_url }}">
   <div class="card__media">{% include "partials/img.html" with src=p.img_src alt=p.title %}
-    <div class="badges"><span class="badge {% if p.status == 'current' %}badge--live{% else %}badge--done{% endif %}">{{ p|choice:'status' }}</span>{% if p.short_name %}<span class="badge badge--gold">{{ p.short_name }}</span>{% endif %}</div>
+    <div class="badges"><span class="badge {% if p.status == 'ongoing' %}badge--live{% elif p.status == 'proposed' %}badge--sun{% else %}badge--grey{% endif %}">{{ p|choice:'status' }}</span>{% if p.short_name %}<span class="badge">{{ p.short_name }}</span>{% endif %}</div>
   </div>
   <div class="card__body">
     <h3>{{ p|tr:'title' }}</h3>
     <p>{{ p|tr:'summary' }}</p>
-    <div class="meta">
-      {% if p.start_label %}<span>{% icon 'calendar' 16 %}{{ p|duration }}</span>{% endif %}
-      {% if p.beneficiaries %}<span>{% icon 'users' 16 %}{{ p|tr:'beneficiaries'|truncatechars:42 }}</span>{% endif %}
+    {% if p.status == 'proposed' and p.budget %}
+      <div class="progress progress--sun"><span data-p="{{ p.percent }}"></span></div>
+      <div class="raise"><span><b>৳{{ p.raised|num }}</b> {% t "raised" %}</span><span>{% t "of" %} ৳{{ p.budget|num }}{% if p.budget_is_indicative %}*{% endif %}</span></div>
+    {% else %}
+    <div class="card__meta">
+      {% if p.start_label %}<span>{% icon 'calendar' 15 %}{{ p|duration }}</span>{% endif %}
+      {% if p.beneficiaries %}<span>{% icon 'users' 15 %}{{ p|tr:'beneficiaries'|truncatechars:46 }}</span>{% endif %}
     </div>
-    <div class="card__foot"><span class="muted">{{ p|choice:'theme' }}</span><span class="more">{% t "Details" %} {% icon 'arrow' 16 %}</span></div>
+    {% endif %}
   </div>
 </a>

@@ -2,7 +2,7 @@
 {% block title %}{{ section.label }}{% endblock %}
 {% block content %}
 <div class="page-title">
-  <div><h1>{{ section.label }}</h1><p>{{ total }} item{{ total|pluralize }}{% if section.help %}. {{ section.help }}{% endif %}</p></div>
+  <div><h1>{{ section.label }}{% if section.label_bn %} <small class="muted" style="font-size:18px;font-family:'Hind Siliguri'">{{ section.label_bn }}</small>{% endif %}</h1><p>{{ total }} item{{ total|pluralize }}{% if sum %} · <b>৳{{ sum|floatformat:0 }}</b> paid in this view{% endif %}{% if section.help %}. {{ section.help }}{% endif %}</p></div>
   <div style="display:flex;gap:8px">
     {% if section.export %}<a class="btn btn--ghost" href="{% qs_replace export='csv' %}">{% icon 'download' 16 %} Export CSV</a>{% endif %}
     {% if section.can_add %}<a class="btn btn--sun" href="{% url 'dashboard:add' section.key %}">{% icon 'plus' 16 %} Add {{ section.singular }}</a>{% endif %}
@@ -28,13 +28,14 @@
           {% for c in cells %}
             {% if forloop.first %}<td class="title-cell"><a href="{% if section.inbox %}{% url 'dashboard:view' section.key obj.pk %}{% else %}{% url 'dashboard:edit' section.key obj.pk %}{% endif %}">{{ c|default:"(untitled)"|truncatechars:70 }}</a></td>
             {% elif c|is_bool %}<td>{% if c %}<span class="pill">Yes</span>{% else %}<span class="pill pill--no">No</span>{% endif %}</td>
+            {% elif c == 'Paid' or c == 'Live' or c == 'Resolved' %}<td><span class="badge-s">{{ c }}</span></td>{% elif c == 'Pending' or c == 'New' or c == 'Under review' %}<td><span class="badge-s badge-s--warn">{{ c }}</span></td>{% elif c == 'Failed' or c == 'Cancelled' or c == 'Rejected' %}<td><span class="badge-s badge-s--bad">{{ c }}</span></td>
             {% elif c|is_date %}<td class="muted">{{ c|date:"j M Y" }}</td>
             {% else %}<td>{{ c|default_if_none:"—"|truncatechars:48 }}</td>{% endif %}
           {% endfor %}
           <td class="actions">
             {% if obj.get_absolute_url %}<a class="icon-btn" href="{{ obj.get_absolute_url }}" target="_blank" title="View on site">{% icon 'eye' 16 %}</a>{% endif %}
             {% if section.inbox %}<a class="icon-btn" href="{% url 'dashboard:view' section.key obj.pk %}" title="Open">{% icon 'mail' 16 %}</a>{% else %}<a class="icon-btn" href="{% url 'dashboard:edit' section.key obj.pk %}" title="Edit">{% icon 'edit' 16 %}</a>{% endif %}
-            <a class="icon-btn" href="{% url 'dashboard:delete' section.key obj.pk %}" title="Delete">{% icon 'trash' 16 %}</a>
+            {% if section.can_delete %}<a class="icon-btn" href="{% url 'dashboard:delete' section.key obj.pk %}" title="Delete">{% icon 'trash' 16 %}</a>{% endif %}
           </td>
         </tr>
       {% endfor %}
@@ -42,8 +43,8 @@
     </table></div>
     <div class="bulkbar">
       <span class="muted" style="font-size:14px">With selected:</span>
-      {% if can_publish %}<button class="btn btn--ghost btn--sm" name="action" value="publish">Show on site</button><button class="btn btn--ghost btn--sm" name="action" value="unpublish">Hide from site</button>{% endif %}
-      <button class="btn btn--ghost btn--sm" name="action" value="delete" data-confirm="Delete the selected items? This cannot be undone.">{% icon 'trash' 15 %} Delete</button>
+      {% if bulk_publish %}<button class="btn btn--ghost btn--sm" name="action" value="publish">Show on site</button><button class="btn btn--ghost btn--sm" name="action" value="unpublish">Hide from site</button>{% endif %}
+      {% if section.can_delete %}<button class="btn btn--ghost btn--sm" name="action" value="delete" data-confirm="Delete the selected items? This cannot be undone.">{% icon 'trash' 15 %} Delete</button>{% endif %}
     </div>
   </form>
   {% if page_obj.has_other_pages %}<div class="pager"><span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><span>{% if page_obj.has_previous %}<a class="btn btn--ghost btn--sm" href="{% qs_replace page=page_obj.previous_page_number %}">Previous</a>{% endif %} {% if page_obj.has_next %}<a class="btn btn--ghost btn--sm" href="{% qs_replace page=page_obj.next_page_number %}">Next</a>{% endif %}</span></div>{% endif %}

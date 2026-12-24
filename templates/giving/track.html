@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Track my donation" %}{% endblock %}
+{% block content %}
+{% t "Track my donation" as ttl %}{% t "Type your Donation ID to see where your gift is now." as ld %}
+{% include "partials/phead.html" with title=ttl lede=ld %}
+<section class="section" style="padding-top:32px"><div class="wrap" style="max-width:760px">
+  <form class="trackbox" method="get" style="padding:8px"><input name="id" value="{{ q }}" placeholder="BBF-2612-123456" aria-label="{% t 'Donation ID' %}" required autofocus><button class="btn btn--green" type="submit">{% icon 'search' 17 %} {% t "Check" %}</button></form>
+  <p class="small muted" style="margin-top:8px">{% t "You find the Donation ID on your receipt, in your email, or in the SMS from the payment page." %}</p>
+  {% if q and not d %}<div class="empty" style="margin-top:24px"><span class="ei">{% icon 'search' 28 %}</span><h3>{% t "We could not find that Donation ID" %}</h3><p>{% t "Check the letters and numbers, or contact us with your payment reference." %}</p><a class="btn btn--line" href="{% url 'engage:contact' %}" style="margin-top:12px">{% t "Contact us" %}</a></div>{% endif %}
+  {% if d %}
+  <div class="panel" style="margin-top:24px;box-shadow:var(--sh2)">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><small class="muted">{% t "Donation ID" %}</small><h2 style="font-size:1.4rem">{{ d.donation_id }}</h2></div><div style="text-align:right"><b style="font-size:1.6rem;color:var(--g8)">৳{{ d.amount|num }}</b><br><small class="muted">{{ d.paid_at|default:d.created|ld:"j F Y" }}</small></div></div>
+    <p style="margin:12px 0">{% t "For" %}: <b>{{ d.target_label }}</b> · <span class="badge {% if d.status == 'paid' %}badge--live{% else %}badge--coral{% endif %}">{{ d|choice:'status' }}</span></p>
+    {% if d.status == 'paid' %}{% include "giving/_stages.html" %}{% endif %}
+    {% if d.allocated_to %}<a class="btn btn--line" style="margin-top:16px" href="{{ d.allocated_to.get_absolute_url }}">{% t "See the project and its updates" %} {% icon 'arrow' 17 %}</a>{% endif %}
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

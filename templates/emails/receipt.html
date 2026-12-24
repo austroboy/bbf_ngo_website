@@ -1,0 +1,14 @@
+{% extends "emails/_layout.html" %}{% load bbf %}
+{% block body %}<h1 style="margin:0 0 6px;font-size:22px">{% t "Thank you" %}{% if d.name and not d.is_anonymous %}, {{ d.name }}{% endif %}!</h1>
+<p style="margin:0 0 18px;color:#4a5b54">{% t "Your donation was received. Here are the details for your records." %}</p>
+<table role="presentation" width="100%" cellpadding="8" style="border-collapse:collapse;background:#f3f8f4;border-radius:12px;font-size:14px">
+<tr><td style="color:#6b7a73">{% t "Donation ID" %}</td><td align="right"><b>{{ d.donation_id }}</b></td></tr>
+<tr><td style="color:#6b7a73">{% t "Amount" %}</td><td align="right"><b>৳{{ d.amount|num }}</b></td></tr>
+<tr><td style="color:#6b7a73">{% t "For" %}</td><td align="right">{{ d.target_label }}</td></tr>
+<tr><td style="color:#6b7a73">{% t "Date" %}</td><td align="right">{{ d.paid_at|default:d.created|ld:"j F Y" }}</td></tr>
+{% if d.card_type %}<tr><td style="color:#6b7a73">{% t "Method" %}</td><td align="right">{{ d.card_type }}</td></tr>{% endif %}
+{% if d.frequency == 'monthly' %}<tr><td style="color:#6b7a73">{% t "Frequency" %}</td><td align="right">{% t "Monthly" %}</td></tr>{% endif %}
+</table>
+<p style="margin:20px 0 8px">{% t "You can follow how your gift is used — from received to reported — with your Donation ID." %}</p>
+<p><a href="{{ base }}{{ d.get_receipt_url }}" style="background:#146b48;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:700;display:inline-block">{% t "View receipt" %}</a> &nbsp; <a href="{{ base }}/track/?id={{ d.donation_id }}" style="color:#146b48;font-weight:700">{% t "Track my donation" %}</a></p>
+{% endblock %}

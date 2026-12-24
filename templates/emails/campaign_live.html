@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}{% load bbf %}
+{% block body %}<h1 style="margin:0 0 12px;font-size:22px">{% t "Your fundraiser is live" %}</h1>
+<p><b>{{ c.title }}</b></p><p>{% t "It was verified by BBF and anyone can now donate. Share the link with family and friends:" %}</p>
+<p><a href="{{ base }}{{ c.get_absolute_url }}" style="background:#146b48;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:700;display:inline-block">{% t "Open fundraiser" %}</a></p>
+<p style="font-size:13px;color:#4a5b54">{{ base }}{{ c.get_absolute_url }}</p>{% endblock %}

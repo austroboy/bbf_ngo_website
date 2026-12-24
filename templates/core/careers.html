@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load bbf %}
+{% block title %}{% t "Careers" %}{% endblock %}
+{% block content %}
+{% t "Careers" as crumb %}{% t "Work, intern or volunteer with BBF" as ttl %}{% t "Apply online with your CV. We contact shortlisted candidates." as ld %}
+{% include "partials/phead.html" with title=ttl crumb=crumb lede=ld %}
+<section class="section" style="padding-top:36px"><div class="wrap narrow">
+  <h2 style="font-size:1.4rem;margin-bottom:14px">{% t "Open now" %}</h2>
+  {% if open %}<div class="grid" style="gap:12px">{% for o in open %}<a class="panel" href="{{ o.get_absolute_url }}" style="color:var(--ink);display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap"><span><span class="badge">{{ o|choice:'kind' }}</span><h3 style="margin-top:8px">{{ o|tr:'title' }}</h3><small class="muted">{% icon 'pin' 13 %} {{ o.location }}</small></span><span style="text-align:right"><small class="muted">{% t "Deadline" %}</small><br><b>{% if o.deadline %}{{ o.deadline|ld:"j M Y" }}{% else %}{% t "Open" %}{% endif %}</b></span></a>{% endfor %}</div>
+  {% else %}<div class="empty"><span class="ei">{% icon 'briefcase' 28 %}</span><h3>{% t "No openings right now" %}</h3><p>{% t "You can still send your CV — we keep it for future openings." %}</p></div>{% endif %}
+  <div class="panel panel--tint center" style="margin-top:22px"><h3>{% t "Send your CV any time" %}</h3><p class="muted" style="margin:6px 0 14px">{% t "For jobs, internships or volunteering." %}</p><a class="btn btn--green" href="{% url 'engage:apply_general' %}">{% icon 'file' 17 %} {% t "Submit CV" %}</a> <a class="btn btn--line" href="{% url 'engage:volunteer' %}">{% t "Volunteer form" %}</a></div>
+  {% if closed %}<h2 style="font-size:1.2rem;margin:36px 0 12px" class="muted">{% t "Recently closed" %}</h2>{% for o in closed %}<p><a href="{{ o.get_absolute_url }}">{{ o|tr:'title' }}</a> <small class="muted">— {{ o.deadline|ld:"j M Y" }}</small></p>{% endfor %}{% endif %}
+</div></section>
+{% endblock %}

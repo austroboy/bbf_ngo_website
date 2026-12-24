@@ -1,0 +1,6 @@
+{% extends "emails/_layout.html" %}{% load bbf %}
+{% block body %}<h1 style="margin:0 0 12px;font-size:22px">{% t "An update on your donation" %}</h1>
+<p>{% t "Donation ID" %}: <b>{{ d.donation_id }}</b> — ৳{{ d.amount|num }}</p>
+<p>{% t "New stage" %}: <b style="color:#146b48">{{ d|choice:'stage' }}</b></p>
+{% if d.stage_note %}<p style="background:#f3f8f4;border-radius:12px;padding:12px 16px">{{ d.stage_note }}</p>{% endif %}
+<p><a href="{{ base }}/track/?id={{ d.donation_id }}" style="background:#146b48;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:700;display:inline-block">{% t "Track my donation" %}</a></p>{% endblock %}
