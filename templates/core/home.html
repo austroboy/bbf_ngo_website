@@ -1,374 +1,210 @@
 {% extends "base.html" %}{% load static bbf %}
 {% block title %}{% if is_bn %}{{ site.name_bn }}{% else %}{{ site.name }}{% endif %} — {{ site|tr:'tagline' }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block body_class %}home{% endblock %}
 {% block content %}
 
-{# ---------------------------------------------------------------- 1. Dawn stage #}
-<section class="dawn" aria-label="{{ site.name }}">
-  <div class="dawn__stage" data-slides>
-    {% for src in slides %}<img class="dawn__slide {% if forloop.first %}on{% endif %}" src="{{ src }}" alt="" {% if not forloop.first %}loading="lazy"{% endif %} data-fb>{% empty %}<div class="dawn__slide on dawn__slide--plain"></div>{% endfor %}
-  </div>
-  <svg class="dawn__sun" viewBox="0 0 400 220" aria-hidden="true">
-    <g fill="none" stroke="currentColor" stroke-linecap="round">
-      <path class="arc" d="M60 210a140 140 0 0 1 280 0" stroke-width="2.2"/>
-      <path class="arc arc--2" d="M100 210a100 100 0 0 1 200 0" stroke-width="1.4" opacity=".7"/>
-      <g class="rays" stroke-width="1.6" opacity=".8">
-        <path d="M200 40v-26"/><path d="M120 62 106 40"/><path d="M280 62l14-22"/><path d="M62 118 38 106"/><path d="M338 118l24-12"/>
-      </g>
-    </g>
-  </svg>
-  <div class="dawn__content wrap">
-    <p class="dawn__since">{% if is_bn %}{% bn_year site.founded_year %} সাল থেকে · চট্টগ্রাম{% else %}Since {{ site.founded_year }} · Chattogram, Bangladesh{% endif %}</p>
-    <h1>{{ site|tr:'hero_title' }}</h1>
-    <p class="dawn__echo">{% if is_bn %}{{ site.hero_title }}{% else %}{{ site.hero_title_bn }}{% endif %}</p>
-    <p class="dawn__lede">{{ site|tr:'hero_text' }}</p>
-    <div class="dawn__cta">
-      <a class="btn btn--sun btn--lg" href="{% url 'giving:donate' %}">{% icon 'heart' 19 %} {% t "Donate now" %}</a>
-      <a class="btn btn--glass btn--lg" href="{% url 'core:projects' %}">{% t "See our work" %} {% icon 'arrow' 18 %}</a>
-    </div>
-  </div>
-  {% if slides|length > 1 %}<div class="dawn__dots wrap" aria-hidden="true">{% for s in slides %}<i class="{% if forloop.first %}on{% endif %}"></i>{% endfor %}</div>{% endif %}
-</section>
-
-{# ---------------------------------------------------------------- 2. What would you like to do #}
-<section class="ask-wrap">
+{# ------------------------------------------------ open-book hero #}
+<section class="spread">
   <div class="wrap">
-    <nav class="ask" aria-label="{% t 'What would you like to do?' %}">
-      <a href="{% url 'giving:donate' %}"><span class="ask__ic">{% icon 'heart' 24 %}</span><b>{% t "I want to help" %}</b><small>{% echo "I want to help" %}</small></a>
-      <a href="{% url 'core:projects' %}"><span class="ask__ic">{% icon 'eye' 24 %}</span><b>{% t "See our work" %}</b><small>{% echo "See our work" %}</small></a>
-      <a href="{% url 'core:transparency' %}"><span class="ask__ic">{% icon 'shield' 24 %}</span><b>{% t "Check our trust" %}</b><small>{% echo "Check our trust" %}</small></a>
-      <a href="{% url 'giving:track' %}"><span class="ask__ic">{% icon 'track' 24 %}</span><b>{% t "Track my donation" %}</b><small>{% echo "Track my donation" %}</small></a>
-      <a href="{% url 'core:partners' %}"><span class="ask__ic">{% icon 'handshake' 24 %}</span><b>{% t "Become a partner" %}</b><small>{% echo "Become a partner" %}</small></a>
-      <a href="#" data-alok><span class="ask__ic ask__ic--alok"><img src="{% static 'img/alok-avatar.png' %}" alt=""></span><b>{% t "Ask a question" %}</b><small>{% echo "Ask a question" %}</small></a>
+    <div class="spread__book">
+      <div class="spread__text">
+        <h1>{% t "Every community" %} <em>{% t "deserves a brighter day." %}</em></h1>
+        <p class="spread__lede">{% t "Since 2001 we work with women, children, young people and persons with disabilities in Chattogram." %}</p>
+        <ul class="spread__list">
+          <li><a href="{% url 'core:projects' %}">{% t "See what we do" %}</a></li>
+          <li><a href="{% url 'giving:track' %}">{% t "Follow every taka you give" %}</a></li>
+          <li><a href="{% url 'core:transparency' %}">{% t "Registered with three government authorities" %}</a></li>
+        </ul>
+        <div class="spread__cta">
+          <a class="btn btn--green" href="{% url 'giving:donate' %}">{% t "Donate" %}</a>
+          <a class="btn btn--line" href="{% url 'core:about' %}">{% t "About BBF" %}</a>
+        </div>
+      </div>
+      <div class="spread__art">
+        <div class="arch" data-slides>
+          {% for src in slides %}<img class="slide {% if forloop.first %}on{% endif %}" src="{{ src }}" alt="" {% if not forloop.first %}loading="lazy"{% endif %}>{% endfor %}
+          <span class="arch__seal"><img src="{% static 'img/emblem.png' %}" alt=""></span>
+        </div>
+        <div class="spread__cap">
+          <span class="meta">{% t "Chattogram" %}</span>
+          {% if slides|length > 1 %}<span class="dots" data-dots>{% for s in slides %}<i class="{% if forloop.first %}on{% endif %}"></i>{% endfor %}</span>{% endif %}
+          <span class="meta">{% bn_year site.founded_year %} — {% bn_year now_year %}</span>
+        </div>
+      </div>
+    </div>
+    <nav class="strip" aria-label="{% t 'Programs' %}">
+      <span class="meta">{% t "Our work" %}</span>
+      {% for p in programs %}<a href="{{ p.get_absolute_url }}">{{ p|tr:'title' }}</a>{% endfor %}
     </nav>
   </div>
 </section>
 
-{# ---------------------------------------------------------------- 3. Ledger (numbers) #}
-<section class="ledger">
+{# ------------------------------------------------ figures #}
+<section class="section" style="padding-bottom:0">
   <div class="wrap">
-    <div class="ledger__intro">
-      <h2>{% t "Our work, counted carefully" %}</h2>
-      <p class="echo">{% echo "Our work, counted carefully" %}</p>
-      <p>{% t "Every number below comes from our project records and is updated from the dashboard. Where a number is an estimate, we say so." %}</p>
-      <a class="link link--light" href="{% url 'core:impact' %}">{% t "See how we count" %} {% icon 'arrow' 16 %}</a>
+    <div class="figures">
+      <div><b data-count="{{ nums.reach }}">{{ nums.reach|num }}</b><span>{% t "people reached" %}</span></div>
+      <div><b data-count="{{ nums.projects }}">{{ nums.projects|num }}</b><span>{% t "projects" %}</span></div>
+      <div><b data-count="{{ nums.partners }}">{{ nums.partners|num }}</b><span>{% t "donors & partners" %}</span></div>
+      <div><b data-count="{{ nums.years }}">{{ nums.years|num }}</b><span>{% t "years of work" %}</span></div>
     </div>
-    <dl class="ledger__nums">
-      <div><dt>{% t "people reached by our projects" %}</dt><dd data-count="{{ nums.reach }}">{{ nums.reach|num }}</dd></div>
-      <div><dt>{% t "projects delivered and running" %}</dt><dd data-count="{{ nums.projects }}">{{ nums.projects|num }}</dd></div>
-      <div><dt>{% t "donors and partners have worked with us" %}</dt><dd data-count="{{ nums.partners }}">{{ nums.partners|num }}</dd></div>
-      <div><dt>{% t "years in Chattogram's communities" %}</dt><dd data-count="{{ nums.years }}">{{ nums.years|num }}</dd></div>
-    </dl>
-    <p class="ledger__source">{% icon 'info' 14 %} {% t "Source: BBF project records" %}{% if nums.first_year %}, {% bn_year nums.first_year %}–{% bn_year now_year %}{% endif %} · {% for r in registrations %}{{ r|tr:'authority' }} {{ r.number|ltext }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <p class="figures__src">{% t "Source: BBF project records" %}. <a href="{% url 'core:impact' %}">{% t "How we count" %}</a></p>
   </div>
 </section>
 
-{# ---------------------------------------------------------------- 4. Your taka becomes #}
+{# ------------------------------------------------ areas of work #}
+<section class="section">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="meta">{% t "Our work" %}</span><h2>{% t "Seven areas," %} <em>{% t "one promise." %}</em></h2></div>
+      <p>{% t "Each area brings projects, partners and community groups together around one problem." %}</p>
+    </div>
+    <div class="areas-grid">
+      {% for p in programs %}
+      <a href="{{ p.get_absolute_url }}">
+        <span class="n">{{ forloop.counter|stringformat:"02d"|ltext }}</span>
+        <h3>{{ p|tr:'title' }}</h3>
+        <p>{{ p|tr:'summary'|truncatewords:14 }}</p>
+        {% if p.status != 'active' %}<span class="new">{{ p|choice:'status' }}</span>{% endif %}
+      </a>
+      {% endfor %}
+      <a class="more" href="{% url 'core:programs' %}"><h3>{% t "See all" %} <em>{% t "programs" %}</em></h3></a>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------ what your gift becomes #}
 {% if options %}
-<section class="becomes section">
-  <div class="wrap becomes__grid">
-    <form class="becomes__box" method="get" action="{% url 'giving:donate' %}" data-becomes>
-      <h2>{% t "What your gift becomes" %}</h2>
-      <p class="echo">{% echo "What your gift becomes" %}</p>
-      <div class="becomes__amts" role="radiogroup" aria-label="{% t 'Choose an amount' %}">
-        {% for o in options %}<button type="button" class="{% if forloop.first %}on{% endif %}" role="radio" aria-checked="{% if forloop.first %}true{% else %}false{% endif %}" data-amount="{{ o.amount|floatformat:0 }}" data-label="{{ o|tr:'title' }}" data-icon="{{ o.icon }}" data-option="{{ o.pk }}" data-for="{% if o.program %}{{ o.program|tr:'title' }}{% else %}{% t 'Where it is needed most' %}{% endif %}">৳{{ o.amount|num }}</button>{% endfor %}
-      </div>
-      {% with o=options.0 %}
-      <div class="becomes__out" aria-live="polite">
-        <span class="becomes__ic" data-out-icon>{% icon o.icon 30 %}</span>
-        <div>
-          <p class="becomes__big"><span data-out-amount>৳{{ o.amount|num }}</span> <span class="becomes__arrow">→</span></p>
-          <p class="becomes__what" data-out-label>{{ o|tr:'title' }}</p>
-          <p class="becomes__for">{% icon 'compass' 14 %} <span data-out-for>{% if o.program %}{{ o.program|tr:'title' }}{% else %}{% t "Where it is needed most" %}{% endif %}</span></p>
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <form class="gift" method="get" action="{% url 'giving:donate' %}" data-becomes>
+      <div class="gift__photo">{% if photos.1 %}<img src="{{ photos.1 }}" alt="" loading="lazy">{% elif slides.1 %}<img src="{{ slides.1 }}" alt="" loading="lazy">{% endif %}</div>
+      <div class="gift__box">
+        <span class="meta">{% t "Give" %}</span>
+        <h2 style="margin-top:14px">{% t "A small gift" %} <em>{% t "goes a long way." %}</em></h2>
+        <div class="becomes__amts" role="radiogroup" aria-label="{% t 'Choose an amount' %}">
+          {% for o in options %}<button type="button" class="{% if forloop.first %}on{% endif %}" role="radio" aria-checked="{% if forloop.first %}true{% else %}false{% endif %}" data-amount="{{ o.amount|floatformat:0 }}" data-label="{{ o|tr:'title' }}" data-icon="{{ o.icon }}" data-option="{{ o.pk }}" data-for="{% if o.program %}{{ o.program|tr:'title' }}{% else %}{% t 'Where it is needed most' %}{% endif %}">৳{{ o.amount|num }}</button>{% endfor %}
         </div>
+        {% with o=options.0 %}
+        <div class="becomes__out" aria-live="polite">
+          <span class="becomes__ic" data-out-icon>{% icon o.icon 24 %}</span>
+          <div>
+            <p class="becomes__what" data-out-label>{{ o|tr:'title' }}</p>
+            <p class="becomes__for" data-out-for>{% if o.program %}{{ o.program|tr:'title' }}{% else %}{% t "Where it is needed most" %}{% endif %}</p>
+          </div>
+        </div>
+        <input type="hidden" name="option" value="{{ o.pk }}" data-out-option>
+        <input type="hidden" name="amount" value="{{ o.amount|floatformat:0 }}" data-out-input>
+        {% endwith %}
+        {% for o in options %}<template data-icon-tpl="{{ o.icon }}">{% icon o.icon 24 %}</template>{% endfor %}
+        <span hidden data-out-amount></span>
+        <div class="gift__cta">
+          <button class="btn btn--green" type="submit">{% t "Continue" %}</button>
+          <a class="link" href="{% url 'giving:donate' %}?frequency=monthly">{% t "Give every month" %}</a>
+        </div>
+        <p class="gift__note">{% t "bKash, Nagad, card or bank · secure with SSLCommerz · receipt and Donation ID" %}</p>
       </div>
-      <input type="hidden" name="option" value="{{ o.pk }}" data-out-option>
-      <input type="hidden" name="amount" value="{{ o.amount|floatformat:0 }}" data-out-input>
-      {% endwith %}
-      <div class="becomes__cta">
-        <button class="btn btn--sun btn--lg" type="submit">{% icon 'heart' 18 %} {% t "Give now" %}</button>
-        <a class="btn btn--ghost" href="{% url 'giving:donate' %}?frequency=monthly">{% t "Give every month" %}</a>
-      </div>
-      <ul class="becomes__ticks">
-        <li>{% icon 'check' 16 %} {% t "bKash, Nagad, card, bank" %}</li>
-        <li>{% icon 'check' 16 %} {% t "Every gift gets a Donation ID" %}</li>
-        <li>{% icon 'check' 16 %} {% t "Give anonymously if you wish" %}</li>
-      </ul>
-      {% for o in options %}<template data-icon-tpl="{{ o.icon }}">{% icon o.icon 30 %}</template>{% endfor %}
-      <p class="becomes__note">{% t "Amounts are contributions towards each need, not a fixed price." %}</p>
     </form>
-    <figure class="becomes__photo">
-      {% if photos.1 %}<img src="{{ photos.1 }}" alt="" loading="lazy" data-fb>{% elif photos.0 %}<img src="{{ photos.0 }}" alt="" loading="lazy" data-fb>{% endif %}
-      <figcaption>{% icon 'lock' 15 %} {% t "Secure payment through SSLCommerz" %}</figcaption>
-    </figure>
   </div>
 </section>
 {% endif %}
 
-{# ---------------------------------------------------------------- 5. Programs #}
-<section class="section section--paper">
-  <div class="wrap split">
-    <header class="split__head">
-      <h2>{% t "Where we focus" %}</h2>
-      <p class="echo">{% echo "Where we focus" %}</p>
-      <p>{% t "Seven areas of work — from children's schooling to clean energy for communities." %}</p>
-      <a class="btn btn--line" href="{% url 'core:programs' %}">{% t "All programs" %} {% icon 'arrow' 17 %}</a>
-    </header>
-    <ol class="plist">
-      {% for p in programs %}
-      <li><a href="{{ p.get_absolute_url }}">
-        <span class="plist__img t-{{ p.color }}">{% if p.cover %}<img src="{{ p.cover }}" alt="" loading="lazy" data-fb>{% endif %}<span class="plist__ic">{% icon p.icon 22 %}</span></span>
-        <span class="plist__txt">
-          <b>{{ p|tr:'title' }}{% if p.status != 'active' %} <em class="tag tag--sun">{{ p|choice:'status' }}</em>{% endif %}</b>
-          <small>{{ p|tr:'summary'|truncatewords:22 }}</small>
-        </span>
-        <span class="plist__n">{% if p.n %}{{ p.n|num }} {% t "projects" %}{% endif %}{% icon 'arrow' 18 %}</span>
-      </a></li>
-      {% endfor %}
-    </ol>
-  </div>
-</section>
-
-{# ---------------------------------------------------------------- 6. Working right now #}
+{# ------------------------------------------------ one story from the field #}
 {% if featured %}
-<section class="section">
+<section class="section" style="padding-top:0">
   <div class="wrap">
-    <header class="shead">
-      <div><h2>{% t "Working right now" %}</h2><p class="echo">{% echo "Working right now" %}</p></div>
-      <a class="btn btn--line" href="{% url 'core:projects' %}">{% t "All projects" %} {% icon 'arrow' 17 %}</a>
-    </header>
+    <div class="sh">
+      <div><span class="meta">{% t "Now" %}</span><h2>{% t "Working" %} <em>{% t "right now." %}</em></h2></div>
+      <p><a class="link" href="{% url 'core:projects' %}">{% t "All projects" %}</a></p>
+    </div>
     {% with f=featured.0 %}
-    <article class="feature">
-      <a class="feature__img" href="{{ f.get_absolute_url }}">{% if f.img_src %}<img src="{{ f.img_src }}" alt="" loading="lazy" data-fb>{% endif %}<span class="tag tag--live">{% t "Ongoing" %}</span></a>
-      <div class="feature__body">
-        {% if f.program %}<p class="feature__prog">{% icon f.program.icon 16 %} {{ f.program|tr:'title' }}</p>{% endif %}
+    <article class="story">
+      <div class="story__text">
+        {% if f.program %}<span class="meta">{{ f.program|tr:'title' }}</span>{% endif %}
         <h3><a href="{{ f.get_absolute_url }}">{{ f|tr:'title' }}</a></h3>
-        <p>{{ f|tr:'summary'|truncatewords:40 }}</p>
-        <dl class="feature__facts">
-          {% if f.funder %}<div><dt>{% t "Supported by" %}</dt><dd>{{ f|tr:'funder'|truncatechars:70 }}</dd></div>{% endif %}
-          {% if f.location %}<div><dt>{% t "Where" %}</dt><dd>{{ f|tr:'location'|truncatechars:70 }}</dd></div>{% endif %}
-          {% if f.beneficiaries %}<div><dt>{% t "Who it serves" %}</dt><dd>{{ f|tr:'beneficiaries'|truncatechars:80 }}</dd></div>{% endif %}
-        </dl>
+        <p>{{ f|tr:'summary'|truncatewords:28 }}</p>
+        <div class="story__facts">
+          {% if f.funder %}<span>{% t "With" %} <b>{{ f|tr:'funder'|truncatechars:40 }}</b></span>{% endif %}
+          {% if f.beneficiary_count %}<span><b>{{ f.beneficiary_count|num }}</b> {% t "people" %}</span>{% endif %}
+        </div>
         {% with pct=f|months_pct %}{% if pct is not None %}
-        <div class="timebar"><div class="timebar__top"><span>{{ f.start_label|ltext }}</span><b>{{ pct|num }}% {% t "of the project period" %}</b><span>{{ f.end_label|ltext }}</span></div><i><span style="width:{{ pct }}%"></span></i></div>
+        <div class="timebar"><div class="timebar__top"><span>{{ f.start_label|ltext }}</span><span>{{ f.end_label|ltext }}</span></div><i><span style="width:{{ pct }}%"></span></i></div>
         {% endif %}{% endwith %}
-        <a class="btn btn--green" href="{{ f.get_absolute_url }}">{% t "See the project and its updates" %} {% icon 'arrow' 17 %}</a>
+        <a class="link" href="{{ f.get_absolute_url }}">{% t "Read the project" %}</a>
       </div>
+      <div class="story__img">{% if f.img_src %}<img src="{{ f.img_src }}" alt="" loading="lazy">{% endif %}</div>
     </article>
     {% endwith %}
-    {% if featured|length > 1 %}
-    <div class="minis">
-      {% for p in featured|slice:"1:" %}
-      <a class="mini" href="{{ p.get_absolute_url }}">
-        <span class="mini__img">{% if p.img_src %}<img src="{{ p.img_src }}" alt="" loading="lazy" data-fb>{% endif %}</span>
-        <span><small>{% if p.short_name %}{{ p.short_name }} · {% endif %}{{ p.start_label|ltext }} – {{ p.end_label|ltext }}</small><b>{{ p|tr:'title'|truncatechars:90 }}</b></span>
-        {% icon 'arrow' 18 %}
-      </a>
-      {% endfor %}
+    {% if featured|length > 1 or proposed %}
+    <div class="others">
+      {% for p in featured|slice:"1:" %}<a href="{{ p.get_absolute_url }}"><span><small>{% t "Ongoing" %}</small>{{ p|tr:'title'|truncatechars:80 }}</span><span>→</span></a>{% endfor %}
+      {% for p in proposed|slice:":2" %}<a href="{{ p.get_absolute_url }}"><span><small>{% t "Seeking funding" %}</small>{{ p|tr:'title'|truncatechars:80 }}</span><span>→</span></a>{% endfor %}
     </div>
     {% endif %}
   </div>
 </section>
 {% endif %}
 
-{# ---------------------------------------------------------------- 7. What we want to do next #}
-{% if proposed %}
-<section class="section section--dawn">
-  <div class="wrap">
-    <header class="shead">
-      <div><h2>{% t "What we want to do next" %}</h2><p class="echo">{% echo "What we want to do next" %}</p><p>{% t "Planned projects waiting for funding. You can give any amount, or fund a whole project." %}</p></div>
-      <a class="btn btn--line" href="{% url 'core:projects' %}?status=proposed">{% t "All proposals" %} {% icon 'arrow' 17 %}</a>
-    </header>
-    <div class="rail" tabindex="0" aria-label="{% t 'Projects seeking funding' %}">
-      {% for p in proposed %}
-      <article class="seed">
-        <p class="seed__tag"><span class="tag tag--sun">{% t "Proposed — seeking funding" %}</span>{% if p.program %}<span>{{ p.program|tr:'title' }}</span>{% endif %}</p>
-        <h3><a href="{{ p.get_absolute_url }}">{{ p|tr:'title' }}</a></h3>
-        <p>{{ p|tr:'summary'|truncatewords:26 }}</p>
-        {% if p.budget %}
-        <div class="seed__fund">
-          <div><b>৳{{ p.raised|num }}</b> <span>{% t "raised of" %} ৳{{ p.budget|num }}{% if p.budget_is_indicative %}*{% endif %}</span></div>
-          <div class="progress"><span data-p="{{ p.percent }}"></span></div>
-        </div>
-        {% endif %}
-        <div class="seed__cta"><a class="btn btn--sun btn--sm" href="{% url 'giving:donate' %}?project={{ p.pk }}">{% t "Support this" %}</a><a class="link" href="{{ p.get_absolute_url }}">{% t "See the plan" %} {% icon 'arrow' 15 %}</a></div>
-      </article>
-      {% endfor %}
-    </div>
-    <p class="small muted">* {% t "indicative budget" %}</p>
-  </div>
-</section>
-{% endif %}
-
-{# ---------------------------------------------------------------- 8. Journey #}
-{% if milestones %}
-<section class="section section--paper journey-home">
-  <div class="wrap">
-    <header class="shead">
-      <div><h2>{% t "What we did & what's next" %}</h2><p class="echo">{% echo "What we did & what's next" %}</p></div>
-      <a class="btn btn--line" href="{% url 'core:journey' %}">{% t "The full journey" %} {% icon 'arrow' 17 %}</a>
-    </header>
-  </div>
-  <div class="river" tabindex="0" aria-label="{% t 'Milestones' %}">
-    <ol class="river__track">
-      {% for m in milestones %}
-      <li class="river__i {% if m.status == 'next' %}is-next{% endif %}">
-        <span class="river__y">{{ m.year|ltext }}</span>
-        <span class="river__dot"></span>
-        <b>{{ m|tr:'title' }}</b>
-        <p>{{ m|tr:'text'|truncatewords:22 }}</p>
-        {% if m.status == 'next' %}<span class="tag tag--sun">{% t "Next" %}</span>{% endif %}
-      </li>
-      {% endfor %}
-    </ol>
-  </div>
-</section>
-{% endif %}
-
-{# ---------------------------------------------------------------- 9. People & places #}
-<section class="section">
-  <div class="wrap people">
-    <div class="people__groups">
-      <h2>{% t "The people at the heart of our work" %}</h2>
-      <p class="echo">{% echo "The people at the heart of our work" %}</p>
-      <ul class="glist">
-        {% for g in voice_groups %}
-        <li><a href="{% url 'core:voices' %}?group={{ g.key }}"><span class="glist__ic t-{% cycle 'sun' 'coral' 'sky' 'lilac' %}">{% icon g.icon 22 %}</span><span><b>{{ g.label|t }}</b><small>{{ g.text|t }}</small></span><em>{{ g.projects|num }} {% t "projects" %}</em></a></li>
-        {% endfor %}
-      </ul>
-      {% if voices %}
-      <figure class="pull">
-        <blockquote>{{ voices.0|tr:'quote' }}</blockquote>
-        <figcaption>{{ voices.0|tr:'name' }}{% if voices.0.location %} · {{ voices.0|tr:'location' }}{% endif %}</figcaption>
-      </figure>
-      {% endif %}
-      <div class="people__cta"><a class="btn btn--green" href="{% url 'core:voices' %}">{% t "Hear their voices" %} {% icon 'arrow' 17 %}</a><a class="link" href="{% url 'engage:share_voice' %}">{% icon 'mic' 16 %} {% t "Share your voice" %}</a></div>
-    </div>
-    <div class="people__map">
-      <div id="home-map" class="map map--home" role="img" aria-label="{% t 'Map of working areas' %}"></div>
-      <ul class="areas">{% for a in areas %}<li>{% icon 'pin' 15 %} <b>{{ a|tr:'name' }}</b>{% if a.district %} <small>{{ a|tr:'district' }}</small>{% endif %}</li>{% endfor %}</ul>
-    </div>
-  </div>
-</section>
-
-{# ---------------------------------------------------------------- 10. Fundraisers #}
-<section class="section section--paper">
-  <div class="wrap">
-    <header class="shead">
-      <div><h2>{% t "Raise money for someone you care about" %}</h2><p class="echo">{% echo "Raise money for someone you care about" %}</p><p>{% t "Anyone can start a fundraiser — for treatment, schooling, flood relief or a community need. BBF checks every one before it goes live, receives the money and pays the beneficiary." %}</p></div>
-      <a class="btn btn--green" href="{% url 'giving:start' %}">{% icon 'plus' 17 %} {% t "Start a fundraiser" %}</a>
-    </header>
-    {% if campaigns %}
-    <div class="grid g3">{% for c in campaigns %}{% include "partials/campaign_card.html" %}{% endfor %}</div>
-    {% else %}
-    <ol class="steps3">
-      <li><b>{% t "1. Tell the story" %}</b><span>{% t "Who needs help, why, and how much. Add a photo and a supporting document." %}</span></li>
-      <li><b>{% t "2. BBF verifies" %}</b><span>{% t "Our team checks the facts, usually within 2–3 working days." %}</span></li>
-      <li><b>{% t "3. People give" %}</b><span>{% t "Share the link. Every gift is tracked, and BBF pays the beneficiary." %}</span></li>
-    </ol>
-    {% endif %}
-  </div>
-</section>
-
-{# ---------------------------------------------------------------- 11. Right to know #}
-<section class="section know">
-  <div class="wrap know__grid">
-    <div>
-      <h2>{% t "Your money, your impact, your right to know." %}</h2>
-      <p class="echo">{% echo "Your money, your impact, your right to know." %}</p>
-      <p class="lede">{% t "We publish what comes in, where it goes and what it achieved — in simple words, with documents for experts." %}</p>
-      <div class="know__nums">
-        <div><b>৳{{ totals.total|num }}</b><span>{% t "received online" %}</span></div>
-        <div><b>৳{{ totals.allocated|default:0|num }}</b><span>{% t "already assigned to projects" %}</span></div>
-        <div><b>{{ totals.count|num }}</b><span>{% t "online gifts" %}</span></div>
-      </div>
-      <a class="btn btn--white" href="{% url 'core:transparency' %}">{% t "Open the transparency centre" %} {% icon 'arrow' 17 %}</a>
-    </div>
-    <div class="know__side">
-      <form class="trackbox trackbox--dark" method="get" action="{% url 'giving:track' %}">
-        <label for="trk"><b>{% t "Track my donation" %}</b><small>{% t "Type the Donation ID from your receipt (for example BBF-2612-123456)." %}</small></label>
-        <div><input id="trk" name="id" placeholder="BBF-…" autocomplete="off"><button class="btn btn--sun btn--sm">{% icon 'search' 16 %} {% t "Check" %}</button></div>
-      </form>
-      <ul class="know__list">
-        {% for r in registrations %}<li>{% icon 'verified' 17 %} <span>{{ r|tr:'authority' }} — <b>{{ r.number|ltext }}</b></span></li>{% endfor %}
-        <li>{% icon 'check' 17 %} <span>{% t "Annual accounts audited by an independent auditor" %}</span></li>
-        <li>{% icon 'check' 17 %} <span>{% t "Child safeguarding and complaint policies, published" %}</span></li>
-        <li>{% icon 'shield' 17 %} <span><a href="{% url 'engage:feedback' %}">{% t "Safe, confidential complaints channel" %}</a></span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-{# ---------------------------------------------------------------- 12. News #}
+{# ------------------------------------------------ journal #}
 {% if posts %}
-<section class="section">
+<section class="section" style="padding-top:0">
   <div class="wrap">
-    <header class="shead"><div><h2>{% t "From the field" %}</h2><p class="echo">{% echo "From the field" %}</p></div><a class="btn btn--line" href="{% url 'core:news' %}">{% t "All news" %} {% icon 'arrow' 17 %}</a></header>
-    <div class="news">
+    <div class="sh">
+      <div><span class="meta">{% t "Journal" %}</span><h2>{% t "From" %} <em>{% t "the field." %}</em></h2></div>
+      <p><a class="link" href="{% url 'core:news' %}">{% t "All news" %}</a></p>
+    </div>
+    <div class="journal">
       {% with p=posts.0 %}
-      <a class="news__lead" href="{{ p.get_absolute_url }}">
-        <span class="news__img">{% if p.img_src %}<img src="{{ p.img_src }}" alt="" loading="lazy" data-fb>{% endif %}</span>
-        <small>{{ p|choice:'kind' }} · {{ p.published|ld:"j F Y" }}</small>
-        <b>{{ p|tr:'title' }}</b>
-        <span>{{ p|tr:'excerpt'|truncatewords:30 }}</span>
+      <a class="journal__lead" href="{{ p.get_absolute_url }}">
+        <div><span class="meta">{{ p.published|ld:"j F Y" }}</span><b>{{ p|tr:'title' }}</b><span class="x">{{ p|tr:'excerpt'|truncatewords:18 }}</span></div>
+        <span class="journal__img">{% if p.img_src %}<img src="{{ p.img_src }}" alt="" loading="lazy">{% endif %}</span>
       </a>
       {% endwith %}
-      <ul class="news__list">
-        {% for p in posts|slice:"1:" %}
-        <li><a href="{{ p.get_absolute_url }}"><span class="news__thumb">{% if p.img_src %}<img src="{{ p.img_src }}" alt="" loading="lazy" data-fb>{% endif %}</span><span><small>{{ p|choice:'kind' }} · {{ p.published|ld:"j M Y" }}</small><b>{{ p|tr:'title' }}</b></span></a></li>
-        {% endfor %}
-        <li class="news__sub"><b>{% t "Get our news by email" %}</b><span>{% t "When we publish a story or project update, it comes straight to your inbox." %}</span><a class="link" href="#f-sub">{% t "Subscribe" %} {% icon 'arrow' 15 %}</a></li>
+      <ul class="journal__list">
+        {% for p in posts|slice:"1:4" %}<li><a href="{{ p.get_absolute_url }}"><span class="meta">{{ p.published|ld:"j M Y" }}</span><b>{{ p|tr:'title' }}</b></a></li>{% endfor %}
       </ul>
     </div>
   </div>
 </section>
 {% endif %}
 
-{# ---------------------------------------------------------------- 13. ALOK #}
-{% if alok_on %}
-<section class="section section--paper">
+{# ------------------------------------------------ trust #}
+<section class="section" style="padding-top:0">
   <div class="wrap">
-    <div class="alokband">
-      <img class="alokband__logo" src="{% static 'img/alok-full.png' %}" alt="ALOK" loading="lazy">
-      <div class="alokband__body">
-        <h2>{% t "Ask ALOK — in Bangla or English" %}</h2>
-        <p>{% t "Type or speak your question. ALOK answers from BBF's published information and can read the answer aloud." %}</p>
-        <form class="alokband__ask" data-alok-form>
-          <input type="text" placeholder="{% t 'Type or speak your question…' %}" aria-label="{% t 'Your question' %}" maxlength="300">
-          <button class="btn btn--green" type="submit">{% icon 'send' 17 %} {% t "Ask" %}</button>
+    <div class="trustbook">
+      <div>
+        <span class="meta">{% t "Transparency" %}</span>
+        <h2 style="margin-top:14px">{% t "Your right" %} <em>{% t "to know." %}</em></h2>
+        <p>{% t "Every gift gets a Donation ID. You can see where it went, and our documents are open." %}</p>
+        <form class="track" method="get" action="{% url 'giving:track' %}">
+          <input name="id" placeholder="BBF-…" aria-label="{% t 'Donation ID' %}" autocomplete="off">
+          <button class="btn btn--green">{% t "Track" %}</button>
         </form>
-        <div class="qchips">
-          <button class="qchip" type="button" data-alok="{% t 'What projects are running now?' %}">{% t "What projects are running now?" %}</button>
-          <button class="qchip" type="button" data-alok="{% t 'How do I start a fundraiser?' %}">{% t "How do I start a fundraiser?" %}</button>
-          <button class="qchip" type="button" data-alok="{% t 'Who funds BBF?' %}">{% t "Who funds BBF?" %}</button>
-          <button class="qchip" type="button" data-alok="{% t 'How is my donation used?' %}">{% t "How is my donation used?" %}</button>
-        </div>
+        <p style="margin-top:18px"><a class="link" href="{% url 'core:transparency' %}">{% t "Open the transparency centre" %}</a></p>
+      </div>
+      <div>
+        <span class="meta">{% t "Registered with" %}</span>
+        <ul class="regs">
+          {% for r in registrations %}<li><span>{{ r|tr:'authority' }}</span><b>{{ r.number|ltext }}</b></li>{% endfor %}
+        </ul>
+        <p style="margin-top:18px" class="small">{% t "Something wrong? Tell us safely — you can stay anonymous." %} <a class="link" href="{% url 'engage:feedback' %}">{% t "Feedback" %}</a></p>
       </div>
     </div>
   </div>
 </section>
-{% endif %}
 
-{# ---------------------------------------------------------------- 14. Partners #}
+{# ------------------------------------------------ partners #}
 {% if partners %}
-<section class="section partners-home">
-  <div class="wrap center">
-    <h2>{% t "Trusted by institutions at home and abroad" %}</h2>
-    <p class="echo">{% echo "Trusted by institutions at home and abroad" %}</p>
-  </div>
-  <div class="marquee" aria-label="{% t 'Donors & partners' %}">
-    <div class="marquee__track">
-      {% for pt in partners %}<span class="logo" title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt|tr:'name' }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</span>{% endfor %}
-      {% for pt in partners %}<span class="logo" aria-hidden="true">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</span>{% endfor %}
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="sh">
+      <div><span class="meta">{% t "Partners" %}</span><h2>{% t "Trusted by" %} <em>{% t "many hands." %}</em></h2></div>
+      <p><a class="link" href="{% url 'core:partners' %}">{% t "Become a partner" %}</a></p>
+    </div>
+    <div class="logo-grid">
+      {% for pt in partners|slice:":14" %}<span class="logo" title="{{ pt|tr:'name' }}">{% if pt.img_src %}<img src="{{ pt.img_src }}" alt="{{ pt|tr:'name' }}" loading="lazy">{% else %}<span>{{ pt|tr:'name' }}</span>{% endif %}</span>{% endfor %}
     </div>
   </div>
-  <div class="wrap center"><a class="btn btn--green" href="{% url 'core:partners' %}">{% icon 'handshake' 17 %} {% t "Become our development partner" %}</a></div>
 </section>
 {% endif %}
-{% endblock %}
-
-{% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script>window.BBF_MAP = {{ map_json|safe }};</script>
 {% endblock %}

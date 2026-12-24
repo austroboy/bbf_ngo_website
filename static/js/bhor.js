@@ -6,22 +6,18 @@
   const BN = "০১২৩৪৫৬৭৮৯";
   const fmt = n => { const s = Math.round(n).toLocaleString("en-IN"); return bn ? s.replace(/\d/g, d => BN[d]) : s; };
 
-  // 1 · dawn slideshow (slow crossfade; pauses when the tab is hidden)
+  // 1 · hero slideshow (slow crossfade; skips broken images; pauses when the tab is hidden)
   const stage = $("[data-slides]");
   if (stage) {
-    const slides = $$(".dawn__slide", stage), dots = $$(".dawn__dots i");
+    const slides = $$("img.slide", stage), dots = $$("[data-dots] i");
+    slides.forEach((s, n) => s.addEventListener("error", () => { s.dataset.dead = 1; if (dots[n]) dots[n].style.display = "none"; }));
     let i = 0;
-    if (slides.length > 1 && !calm) {
-      setInterval(() => {
-        if (document.hidden) return;
-        const ok = slides.filter(s => !s.dataset.dead && (s.complete === undefined || s.naturalWidth !== 0 || !s.complete));
-        if (ok.length < 2) return;
-        slides[i].classList.remove("on"); dots[i] && dots[i].classList.remove("on");
-        do { i = (i + 1) % slides.length; } while (slides[i].dataset.dead);
-        slides[i].classList.add("on"); dots[i] && dots[i].classList.add("on");
-      }, 6500);
-    }
-    slides.forEach((s, n) => s.addEventListener && s.addEventListener("error", () => { s.dataset.dead = 1; if (dots[n]) dots[n].style.display = "none"; }));
+    if (slides.length > 1 && !calm) setInterval(() => {
+      if (document.hidden || slides.filter(s => !s.dataset.dead).length < 2) return;
+      slides[i].classList.remove("on"); dots[i] && dots[i].classList.remove("on");
+      do { i = (i + 1) % slides.length; } while (slides[i].dataset.dead);
+      slides[i].classList.add("on"); dots[i] && dots[i].classList.add("on");
+    }, 6000);
   }
 
   // 2 · what your gift becomes
@@ -30,7 +26,7 @@
     $$(".becomes__amts button", box).forEach(b => b.addEventListener("click", () => {
       $$(".becomes__amts button", box).forEach(x => { x.classList.remove("on"); x.setAttribute("aria-checked", "false"); });
       b.classList.add("on"); b.setAttribute("aria-checked", "true");
-      $("[data-out-amount]", box).textContent = "৳" + fmt(+b.dataset.amount);
+      const oa = $("[data-out-amount]", box); if (oa) oa.textContent = "৳" + fmt(+b.dataset.amount);
       $("[data-out-label]", box).textContent = b.dataset.label;
       $("[data-out-for]", box).textContent = b.dataset.for;
       $("[data-out-input]", box).value = b.dataset.amount;
